@@ -15,6 +15,10 @@ The desktop and mobile apps take the colours by themselves.
 - **Messages:** yours and Claude's final answers sit in blocks. Notes between steps stay plain.
 - **Status line:** folder, branch, how full the chat is, and an estimated cost. The figure turns amber at 60% and red at 80%. If you already set a `statusLine`, yours stays.
 
+## Switch a part off for yourself
+
+Type `/config` in a terminal and find this plugin's switches. The rest of the look stays.
+
 ## Change it
 
 Built with Company Branding. Edit the brand file and build again; don't edit `hooks/brand.ts` or `themes/` by hand.

@@ -16,21 +16,31 @@ Look before you ask: a design guide, a Tailwind or CSS theme, a press kit, the c
 - The symbol alone as a one-colour SVG, if they have one. The desktop app draws it faint behind the chat.
 - A few working words in the company's own plain language. Use what people there really say. Leave out puns on the company's name; they wear thin by the tenth time.
 
-Ask only for what you can't find. Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
+Ask only for what you can't find. Everything else has a default, so build first and let the person react to the preview. Then use these, and only when asked:
+
+- Too much or too little: `strength`. Change this before any single colour.
+- "I don't want the …": `parts`, or `statusLine` for one figure in it.
+- Accessibility rules: `contrast: "high"`. Say what `low` costs before you set it.
+- `font`, `sound` and `background.animation` stay off unless the person asks for them.
+
+Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
 
 ## 2. Build
 
 ```
-node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --make-colors <path>/make-colors.js
+node <this skill's folder>/scripts/build.mjs <brand.json> --check --json
+node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --json
 ```
 
-`make-colors.js` comes with Claude Code's own `plugin-authoring` skill. Load that skill and use the file in its folder. Without it the look covers the terminal alone; say so.
+`--check` lists every problem with its field; fix them all, then build.
+
+The desktop and mobile apps need `make-colors.js`, which comes with Claude Code's own `plugin-authoring` skill. Load that skill first and the script finds the file, or pass it with `--make-colors <path>`. If the answer says `"desktop": { "included": false }`, the look covers the terminal alone; say so.
 
 The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs.
 
 ## 3. Show it
 
-Open `<company>-look-preview.html` and wait for a yes. To change something, edit `brand.json` and build again. Never edit the built plugin: the next build writes over it.
+Open `<company>-look-preview.html`, which shows the terminal and the desktop app in both modes, and wait for a yes. To change something, edit `brand.json` and build again. Never edit the built plugin: the next build writes over it.
 
 ## 4. Check it
 
@@ -40,7 +50,7 @@ claude plugin test <folder>/<company>-look
 claude --plugin-dir <folder>/<company>-look
 ```
 
-The last one opens a session with the look on. The person then types `/theme` and picks the company's name, since a plugin can't pick a theme for them.
+The last one opens a session with the look on. The person then types `/theme` and picks the company's name, since a plugin can't pick a theme for them. In `/config` they can switch off any part for themselves.
 
 ## 5. Share it
 

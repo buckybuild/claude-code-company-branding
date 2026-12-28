@@ -1,0 +1,13 @@
+{
+  "$schema": "../../skills/company-branding/brand.schema.json",
+  "name": "Lemon & Co",
+  "slug": "lemon",
+  "primary": "#FFF3A3",
+  "logo": {
+    "mark": "mark.svg"
+  },
+  "background": {
+    "position": "top-right"
+  },
+  "license": "MIT"
+}

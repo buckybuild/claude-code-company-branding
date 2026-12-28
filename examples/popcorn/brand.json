@@ -1,0 +1,48 @@
+{
+  "$schema": "../../skills/company-branding/brand.schema.json",
+  "name": "Popcorn",
+  "primary": "#E6007E",
+  "accent": "#7A3CFF",
+  "strength": "bold",
+  "logo": {
+    "mark": "mark.svg",
+    "letters": [
+      "popcorn!"
+    ]
+  },
+  "background": {
+    "animation": "drift",
+    "size": 60
+  },
+  "font": {
+    "family": "sans",
+    "size": 16,
+    "headingWeight": "bold"
+  },
+  "sound": {
+    "style": "bell",
+    "on": [
+      "done",
+      "ask"
+    ]
+  },
+  "words": {
+    "thinking": [
+      "Warming up",
+      "Shaking the pan"
+    ],
+    "tool-use": [
+      "Popping"
+    ],
+    "responding": [
+      "Serving"
+    ],
+    "working": [
+      "Popping"
+    ],
+    "done": [
+      "Popped"
+    ]
+  },
+  "license": "MIT"
+}

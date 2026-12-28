@@ -32,6 +32,19 @@ The smallest brand file:
 { "name": "Acme", "primary": "#C2410C" }
 ```
 
+Everything else is optional. Say how strong the look is, turn parts off, or ask for more:
+
+```json
+{
+  "name": "Northbank",
+  "primary": "#12372A",
+  "strength": "subtle",
+  "contrast": "high",
+  "statusLine": ["folder", "branch", "context"],
+  "background": { "position": "bottom-right" }
+}
+```
+
 [Every field](skills/company-branding/references/brand-file.md) · [The Acme sample](examples/acme/brand.json)
 
 ## What it covers
@@ -43,15 +56,19 @@ The smallest brand file:
 | Faint mark behind the chat | No | Desktop yes; mobile not yet tested |
 | Logo, answer blocks, status line | Yes | No |
 | Working words | Yes | One, on desktop: in place of "Working" |
+| Message font, sounds, moving mark (all off unless you ask) | No | Desktop yes |
 
-**Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, and tells you which.
+**Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which.
+
+**Each person keeps a say.** Anyone can switch off a part for themselves in `/config`, and keep the rest.
 
 ## Good to know
 
 - Each person picks the theme once, in `/theme`. A plugin can't do that for them.
 - Logos show as pictures in Ghostty and kitty. Other terminals show letters.
 - A `statusLine` someone already has stays.
-- App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill. Claude passes it in for you.
+- App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill and isn't ours to include. Ask Claude to load that skill once, and the script finds your copy.
+- Fonts are generic families, and sounds are made by the app: Claude Code takes no font or sound files.
 - The look runs `git branch` to show your branch. It sends nothing anywhere.
 - It builds on Claude Code's mods, which are new and may change.
 
