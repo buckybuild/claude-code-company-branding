@@ -7,7 +7,8 @@ import test from 'node:test'
 
 import { contrast, readable } from '../skills/company-branding/scripts/color.mjs'
 import { build, readBrand } from '../skills/company-branding/scripts/build.mjs'
-import { GROUND, terminalTheme } from '../skills/company-branding/scripts/palette.mjs'
+import { readMark } from '../skills/company-branding/scripts/backdrop.mjs'
+import { GROUND, messageInputs, terminalTheme } from '../skills/company-branding/scripts/palette.mjs'
 
 const temp = () => mkdtempSync(join(tmpdir(), 'branding-'))
 const brandFile = brand => { const path = join(temp(), 'brand.json'); writeFileSync(path, JSON.stringify(brand)); return path }
@@ -55,4 +56,20 @@ test('the command runs from a folder reached through a link', () => {
   symlinkSync(root, link)
   const said = execFileSync(process.execPath, [join(link, 'skills/company-branding/scripts/build.mjs'), join(root, 'examples/acme/brand.json'), '--out', temp()], { encoding: 'utf8' })
   assert.match(said, /acme-look/)
+})
+
+test('your messages in the apps can be read, and stand out from a light page, for any brand colour', () => {
+  for (const primary of ['#000000', '#FFFFFF', '#FFFF00', '#00FF00', '#0000FF', '#808080', '#C2410C', '#002883'])
+    for (const mode of ['dark', 'light']) {
+      const c = messageInputs({ name: 'x', primary }, mode, terminalTheme({ name: 'x', primary }, mode).overrides)
+      assert.ok(contrast(c['bg-user-message'], c['text-user-message']) >= 4.5, `${primary} ${mode}`)
+    }
+  assert.equal(messageInputs({ name: 'x', primary: '#002883' }, 'light', terminalTheme({ name: 'x', primary: '#002883' }, 'light').overrides)['bg-user-message'], '#002883')
+})
+
+test('a mark loses its own colours, and one the apps would refuse is refused here', () => {
+  const mark = readMark('<svg viewBox="0 0 10 10"><title>Mark</title><path d="M0 0H9" fill="#FF0000"/><path d="M1 1" fill="none" stroke="red"/></svg>')
+  assert.equal(mark.body, '<path d="M0 0H9" fill="currentColor"/><path d="M1 1" fill="none" stroke="currentColor"/>')
+  assert.throws(() => readMark('<svg viewBox="0 0 10 10"><image href="x.png"/></svg>'), /logo.mark/)
+  assert.throws(() => readMark('<svg><path d="M0 0"/></svg>'), /viewBox/)
 })

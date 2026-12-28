@@ -58,12 +58,14 @@ export function terminalTheme(brand, mode) {
   return { overrides, fixes, lowest: Math.min(...[text, accent, quiet, faint, ...Object.values(status)].map(c => worst(c, grounds))) }
 }
 
+const GIT_ON_TINT = { added: '#116329', removed: '#A40E26', modified: '#6F5200', merged: '#6639BA', closed: '#B3261E', conflicting: '#8A3F0C', draft: '#57606A' }
+
 /** What `makeColors` (Claude Code's own helper) needs for the desktop and mobile apps. `step` sets how far apart surfaces sit. */
 export function appDefinition(brand, step = 1) {
   const p = brand.primary
   const from = (base, tint, t) => mix(mix(base, p, tint), '#FFFFFF', t * step)
   const light = {
-    'surface-0': '#F9F9F8', 'surface-1': '#FCFCFB', 'surface-2': '#FFFFFF',
+    'surface-0': mix('#FFFFFF', p, 0.08), 'surface-1': mix('#FFFFFF', p, 0.04), 'surface-2': mix('#FFFFFF', p, 0.015),
     'text-primary': '#0A0A0A', 'text-secondary': '#44403C', 'text-muted': '#57534E',
     ...brand.app?.light,
   }
@@ -76,15 +78,20 @@ export function appDefinition(brand, step = 1) {
   return {
     label: brand.name,
     roles: { accent: brand.accent ?? p },
-    light: { gray: { anchors: light } },
+    // A tinted page takes a little contrast from these, so they go deeper than the app's own.
+    light: { gray: { anchors: light }, git: GIT_ON_TINT },
     dark: { gray: { anchors: dark } },
   }
 }
 
-/** The person's own messages in the apps: the same blocks as the terminal's. */
-export const messageInputs = overrides => ({
-  'bg-user-message': overrides.userMessageBackground,
-  'text-user-message': overrides.text,
-})
+/** The person's own messages in the apps: solid brand colour in light mode, the terminal's block in dark. */
+export function messageInputs(brand, mode, overrides) {
+  const page = appDefinition(brand).light.gray.anchors['surface-0']
+  // A brand colour as pale as the page would leave no bubble to see.
+  const isSolid = mode === 'light' && contrast(brand.primary, page) >= 1.5
+  if (!isSolid) return { 'bg-user-message': overrides.userMessageBackground, 'text-user-message': overrides.text }
+  const text = contrast('#FFFFFF', brand.primary) >= 4.5 ? '#FFFFFF' : '#0A0A0A'
+  return { 'bg-user-message': brand.primary, 'text-user-message': text }
+}
 
 export { contrast }

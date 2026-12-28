@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { APP_COLORS, BRAND } from '../hooks/brand'
+import { APP_COLORS, BRAND, SCENE } from '../hooks/brand'
 import { answersIn, isAnswer, toneOf, wordFor } from '../hooks/look'
 
 const engine = (on: any, words = 'ENGINE') => on('ui.render', () => ({ type: 'Text', props: {}, children: [words] }))
@@ -91,5 +91,21 @@ test('the apps take the colours, and a refusal never stops a session', async ($,
   on('theme.set', () => { sets += 1; throw new Error('older app') })
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  expect(sets).toBe(APP_COLORS ? 1 : 0)
+  expect(sets).toBe(APP_COLORS ? 2 : 0)
 })
+
+for (const plugin of ['__PLUGIN__', 'another'])
+  test(`the mark is drawn behind the chat for ${plugin}'s theme: ${plugin === '__PLUGIN__'}`, async ($, on) => {
+    engine(on)
+    const ui = await $.ui.mount({ ...at('Backdrop', { scene: 'mark', plugin, glass: false }), surface: 'desktop' })
+    expect((await ui.find({ type: 'Svg' })) !== undefined).toBe(plugin === '__PLUGIN__' && SCENE !== null)
+    await ui.unmount()
+  })
+
+for (const [word, isOurs] of [['Working', true], ['Creating notes.md', false]] as const)
+  test(`on the desktop app, "${word}" ${isOurs ? 'becomes our word' : 'stays'}`, async ($, on) => {
+    on('ui.render', (_: any, e: any) => ({ type: 'Text', props: {}, children: [e.props.word] }))
+    const ui = await $.ui.mount({ ...at('Spinner', { word, message: null, suffix: '…', mode: 'thinking' }), surface: 'desktop' })
+    expect(await ui.find({ type: 'Text', text: isOurs ? wordFor('thinking', word) : word })).toBeDefined()
+    await ui.unmount()
+  })

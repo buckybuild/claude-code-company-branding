@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Figures } from '../types'
-import { APP_COLORS, BRAND } from './brand'
+import { APP_COLORS, BRAND, SCENE } from './brand'
 import { answersIn, isAnswer, tailOf, toneOf, wordFor } from './look'
 
 const KEEP = 200
@@ -26,10 +26,13 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    try {
-      if (APP_COLORS) await $.theme.set({ colors: APP_COLORS })
-    } catch {
-      // An older app keeps its own colours.
+    if (APP_COLORS) {
+      try {
+        await $.theme.set(SCENE ? { colors: APP_COLORS, backdrop: { scene: 'mark', glass: { blur: 0 } } } : { colors: APP_COLORS })
+      } catch {
+        // An older app may refuse the backdrop, or colours altogether.
+        await $.theme.set({ colors: APP_COLORS }).catch(() => undefined)
+      }
     }
     try {
       const past = answersIn(await $.session.messages())
@@ -100,9 +103,15 @@ export const register: Register = on => {
     return <Box flexDirection="column" backgroundColor="bashMessageBackgroundColor" paddingX={1} paddingBottom={1} marginTop={1}>{row}</Box>
   })
 
-  // The desktop app's word says what Claude is doing, so only the terminal's is changed.
+  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+    if (!SCENE || e.props.plugin !== '__PLUGIN__' || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
+    const { Svg } = $.ui.resolve(e)
+    return <Svg source={SCENE} alt="" />
+  })
+
+  // The desktop app names the step it is on, such as "Creating notes.md". Only its plain "Working" is changed.
   on('ui.render', { component: 'Spinner' }, ($, e, next) =>
-    e.surface === 'terminal' ? next({ ...e, props: { ...e.props, word: wordFor(e.props.mode, e.props.word) } }) : next(e))
+    e.surface === 'terminal' || e.props.word === 'Working' ? next({ ...e, props: { ...e.props, word: wordFor(e.props.mode, e.props.word) } }) : next(e))
   on('ui.render', { component: 'TurnDuration' }, ($, e, next) =>
     next({ ...e, props: { ...e.props, word: wordFor('done', e.props.word) } }))
 

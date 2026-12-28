@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpat
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { readMark, sceneOf } from './backdrop.mjs'
 import { isHex } from './color.mjs'
 import { appDefinition, messageInputs, terminalTheme } from './palette.mjs'
 import { preview } from './preview.mjs'
@@ -40,6 +41,11 @@ export function readBrand(path) {
     if (bytes.length > 200_000) fail(`logo.${key}: must be under 200 KB; 400 pixels wide is plenty`)
     brand.logo[key] = { file, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
   }
+  if (brand.logo.mark) {
+    const file = resolve(dirname(path), brand.logo.mark)
+    if (!existsSync(file)) fail(`logo.mark: no file at ${file}`)
+    brand.logo.mark = readMark(readFileSync(file, 'utf8'))
+  }
   const rows = brand.logo.rows ?? 3
   const shape = brand.logo.onDark ?? brand.logo.onLight
   // A terminal cell is about twice as tall as it is wide.
@@ -58,7 +64,7 @@ async function appColors(brand, helper, themes) {
   const blocked = best.problems.find(p => p.startsWith("Desktop won't paint"))
   if (blocked) fail(blocked)
   best.theme.inputs ??= {}
-  for (const mode of ['light', 'dark']) best.theme.inputs[mode] = { ...best.theme.inputs[mode], ...messageInputs(themes[mode].overrides) }
+  for (const mode of ['light', 'dark']) best.theme.inputs[mode] = { ...best.theme.inputs[mode], ...messageInputs(brand, mode, themes[mode].overrides) }
   return best
 }
 
@@ -112,6 +118,9 @@ export const BRAND = ${JSON.stringify({
 
 /** Desktop and mobile colours; null when the look was built for the terminal alone. */
 export const APP_COLORS = ${app ? JSON.stringify(app.theme) : 'null'} as unknown as ThemeColors | null
+
+/** The mark behind the chat in the apps; null without one. */
+export const SCENE: string | null = ${app && brand.logo.mark ? JSON.stringify(sceneOf(brand)) : 'null'}
 `)
   const page = join(resolve(out), `${plugin}-preview.html`)
   writeFileSync(page, preview(brand, themes))

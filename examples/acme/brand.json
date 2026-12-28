@@ -1,7 +1,7 @@
 {
   "name": "Acme",
   "primary": "#C2410C",
-  "logo": { "onDark": "logo-on-dark.png", "onLight": "logo-on-light.png" },
+  "logo": { "onDark": "logo-on-dark.png", "onLight": "logo-on-light.png", "mark": "mark.svg" },
   "words": {
     "thinking": ["Thinking", "Working it out"],
     "tool-use": ["Checking", "Running"],
