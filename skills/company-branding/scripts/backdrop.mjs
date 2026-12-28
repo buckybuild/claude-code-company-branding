@@ -1,5 +1,8 @@
 // The company's mark, faint, behind the chat in the desktop and mobile apps.
-const fail = message => { throw new Error(`logo.mark: ${message}`) }
+import { readable } from './color.mjs'
+import { STRENGTH } from './palette.mjs'
+
+const fail = message => { throw new Error(message) }
 
 /** A one-colour SVG, with its own colours taken out so the scene can set them for each mode. */
 export function readMark(svg) {
@@ -13,9 +16,34 @@ export function readMark(svg) {
     .replace(/>\s+</g, '><').trim()
   if (!body) fail('the SVG is empty')
   if (body.length > 40_000) fail('must be under 40,000 characters')
-  return { viewBox, body, isStroked: /\bfill="none"/.test(open) }
+  // Line drawings often set their stroke once, on the outer tag.
+  const lines = [...open.matchAll(/\s(stroke-width|stroke-linecap|stroke-linejoin|fill-rule)="([\w.]+)"/g)].map(([, name, value]) => ` ${name}="${value}"`).join('')
+  const stroke = /\sstroke="(?!none")/.test(open) ? ' stroke="currentColor"' : ''
+  return { viewBox, body, paint: `fill="${/\sfill="none"/.test(open) ? 'none' : 'currentColor'}"${stroke}${lines}` }
 }
 
-/** Centred in the window. A scene can't see whether the sidebar is open, so it can't centre on the chat alone. */
-export const sceneOf = ({ primary, logo: { mark } }) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"><style>.m{color:${primary};opacity:.1}@media (prefers-color-scheme:dark){.m{color:#fff;opacity:.07}}</style><svg class="m" x="250" y="250" width="500" height="500" viewBox="${mark.viewBox}" fill="${mark.isStroked ? 'none' : 'currentColor'}">${mark.body}</svg></svg>`
+const MOVES = {
+  none: '',
+  drift: '@keyframes k{from{transform:translateY(-8px)}to{transform:translateY(8px)}}.a{animation:k 16s ease-in-out infinite alternate}',
+  breathe: '@keyframes k{from{opacity:1}to{opacity:.55}}.a{animation:k 9s ease-in-out infinite alternate}',
+}
+
+/**
+ * The mark's place in the window. A scene can't see whether the sidebar is open, so it can't centre on the
+ * chat alone. The bottom corner stays above the message box.
+ */
+export function sceneOf(brand) {
+  const { logo: { mark }, background: { position, size, opacity, animation } } = brand
+  const strength = STRENGTH[brand.strength].mark
+  const side = size * 10
+  const [align, x, y] = {
+    center: ['xMidYMid', (1000 - side) / 2, (1000 - side) / 2],
+    'top-right': ['xMaxYMin', 960 - side, 70],
+    'bottom-right': ['xMaxYMax', 960 - side, Math.max(0, 870 - side)],
+  }[position]
+  // A pale brand colour would vanish on a light page.
+  const ink = readable(brand.primary, ['#FFFFFF'], '#000000', 3)
+  const share = percent => +(percent / 100).toFixed(3)
+  const still = animation === 'none' ? '' : `${MOVES[animation]}@media (prefers-reduced-motion:reduce){.a{animation:none}}`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="${align} meet"><style>.m{color:${ink};opacity:${share(opacity ?? strength.light)}}@media (prefers-color-scheme:dark){.m{color:#fff;opacity:${share(opacity ?? strength.dark)}}}${still}</style><g class="m"><g class="a"><svg x="${x}" y="${y}" width="${side}" height="${side}" viewBox="${mark.viewBox}" ${mark.paint}>${mark.body}</svg></g></g></svg>`
+}

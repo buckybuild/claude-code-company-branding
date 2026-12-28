@@ -1,0 +1,29 @@
+{
+  "$schema": "../../skills/company-branding/brand.schema.json",
+  "name": "Northbank",
+  "primary": "#12372A",
+  "strength": "subtle",
+  "contrast": "high",
+  "parts": {
+    "words": false
+  },
+  "statusLine": [
+    "folder",
+    "branch",
+    "context"
+  ],
+  "logo": {
+    "mark": "mark.svg",
+    "letters": [
+      "NORTHBANK"
+    ]
+  },
+  "background": {
+    "position": "bottom-right",
+    "size": 35
+  },
+  "font": {
+    "headingFamily": "serif"
+  },
+  "license": "MIT"
+}

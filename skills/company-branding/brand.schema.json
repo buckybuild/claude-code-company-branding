@@ -1,0 +1,566 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/markbucky/claude-code-company-branding/main/skills/company-branding/brand.schema.json",
+  "title": "Company Branding brand file",
+  "type": "object",
+  "description": "One company's Claude Code look. Only name and primary are required",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Points an editor at this file"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "The company name, as it writes it"
+    },
+    "primary": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "The main brand colour"
+    },
+    "accent": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Links, borders and the working line, if not primary"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,50}[a-z0-9])?$",
+      "description": "Short name for files and the plugin: lowercase letters, digits and hyphens"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "default": "0.1.0",
+      "description": "The plugin's version. Raise it for each release"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An SPDX id, such as MIT"
+    },
+    "strength": {
+      "enum": [
+        "subtle",
+        "balanced",
+        "bold"
+      ],
+      "description": "How strong the look is: page tint, message colour and background mark together",
+      "default": "balanced"
+    },
+    "contrast": {
+      "enum": [
+        "low",
+        "standard",
+        "high"
+      ],
+      "description": "The least contrast text may have: 3:1, 4.5:1 or 7:1",
+      "default": "standard"
+    },
+    "parts": {
+      "type": "object",
+      "description": "Turn a part off for everyone",
+      "additionalProperties": false,
+      "properties": {
+        "logo": {
+          "type": "boolean",
+          "default": true,
+          "description": "The logo on the terminal's start screen"
+        },
+        "messages": {
+          "type": "boolean",
+          "default": true,
+          "description": "Coloured messages, and blocks in the terminal"
+        },
+        "statusLine": {
+          "type": "boolean",
+          "default": true,
+          "description": "The terminal's status line"
+        },
+        "background": {
+          "type": "boolean",
+          "default": true,
+          "description": "The mark behind the chat in the apps"
+        },
+        "words": {
+          "type": "boolean",
+          "default": true,
+          "description": "The company's working words"
+        }
+      }
+    },
+    "statusLine": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "default": [
+        "folder",
+        "branch",
+        "context",
+        "cost"
+      ],
+      "description": "What the status line shows, in this order",
+      "items": {
+        "enum": [
+          "folder",
+          "branch",
+          "context",
+          "cost"
+        ]
+      }
+    },
+    "logo": {
+      "type": "object",
+      "description": "Logo files, relative to the brand file",
+      "additionalProperties": false,
+      "properties": {
+        "onDark": {
+          "type": "string",
+          "description": "PNG for dark backgrounds, under 200 KB"
+        },
+        "onLight": {
+          "type": "string",
+          "description": "PNG for light backgrounds, under 200 KB"
+        },
+        "mark": {
+          "type": "string",
+          "description": "One-colour SVG of the symbol alone, drawn faint behind the chat"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 3,
+          "description": "Height on the start screen, in terminal rows"
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 80,
+          "description": "Width on the start screen, in terminal columns"
+        },
+        "letters": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": "Lines of text for terminals that can't show pictures"
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "description": "The mark behind the chat in the apps",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "enum": [
+            "center",
+            "bottom-right",
+            "top-right"
+          ],
+          "description": "Where the mark sits in the window",
+          "default": "center"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40,
+          "description": "How strong the mark is, in percent. Left out, strength sets it"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100,
+          "default": 50,
+          "description": "Percent of the window's shorter side"
+        },
+        "animation": {
+          "enum": [
+            "none",
+            "drift",
+            "breathe"
+          ],
+          "description": "Slow movement. Off for anyone who asked their computer for less motion",
+          "default": "none"
+        }
+      }
+    },
+    "font": {
+      "type": "object",
+      "description": "Desktop message type. Someone's own accessibility font wins",
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "enum": [
+            "sans",
+            "serif",
+            "mono",
+            "code",
+            "cursive"
+          ],
+          "description": "Font of messages. The apps offer these generic families alone"
+        },
+        "headingFamily": {
+          "enum": [
+            "sans",
+            "serif",
+            "mono",
+            "code",
+            "cursive"
+          ],
+          "description": "Font of headings in messages"
+        },
+        "headingWeight": {
+          "enum": [
+            "regular",
+            "medium",
+            "semibold",
+            "bold"
+          ],
+          "description": "Weight of headings"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 11,
+          "maximum": 28,
+          "description": "Size of messages, in points"
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "description": "Desktop sounds. Each person has to turn them on in the app",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "enum": [
+            "soft",
+            "bell",
+            "wood"
+          ],
+          "description": "What the short sounds are made of",
+          "default": "soft"
+        },
+        "on": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "default": [
+            "done",
+            "ask",
+            "error"
+          ],
+          "description": "The moments that make a sound",
+          "items": {
+            "enum": [
+              "send",
+              "done",
+              "ask",
+              "error"
+            ]
+          }
+        },
+        "ambience": {
+          "enum": [
+            "none",
+            "rain",
+            "room"
+          ],
+          "description": "A quiet background sound",
+          "default": "none"
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "description": "Working words. Each left out stays Claude Code's own",
+      "additionalProperties": false,
+      "properties": {
+        "requesting": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Starting a request",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "thinking": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Thinking",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "tool-input": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Preparing a tool",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "tool-use": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Using a tool",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "responding": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Writing the answer",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "working": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The desktop app's plain \"Working\". Avoid \"Thinking\", which the app may add beside it",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "done": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Closes a turn: \"Done for 12s\"",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "description": "Terminal colours, by mode",
+      "additionalProperties": false,
+      "properties": {
+        "dark": {
+          "type": "object",
+          "description": "Terminal colours for this mode. Each one left out is worked out from primary",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "userBlock": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "replyBlock": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "quiet": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "faint": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            }
+          }
+        },
+        "light": {
+          "type": "object",
+          "description": "Terminal colours for this mode. Each one left out is worked out from primary",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "userBlock": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "replyBlock": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "quiet": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "faint": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "description": "Desktop and mobile greys, by mode",
+      "additionalProperties": false,
+      "properties": {
+        "dark": {
+          "type": "object",
+          "description": "Desktop and mobile greys for this mode",
+          "additionalProperties": false,
+          "properties": {
+            "surface-0": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-1": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-2": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-3": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-primary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-secondary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-muted": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            }
+          }
+        },
+        "light": {
+          "type": "object",
+          "description": "Desktop and mobile greys for this mode",
+          "additionalProperties": false,
+          "properties": {
+            "surface-0": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-1": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-2": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "surface-3": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-primary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-secondary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            },
+            "text-muted": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "A six-digit hex colour, such as #0B6E4F"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "name",
+    "primary"
+  ]
+}

@@ -5,6 +5,17 @@ const STATUS = {
   dark: { success: '#5FBF85', warning: '#E5B454', error: '#F2807F' },
   light: { success: '#15803D', warning: '#B45309', error: '#B91C1C' },
 }
+/** What `strength` sets: how much brand colour each surface takes, and how strong the mark is, in percent. */
+export const STRENGTH = {
+  subtle: { page: [0.03, 0.015, 0], dark: 0.03, reply: 0.02, yours: 0.92, isSolid: false, mark: { light: 6, dark: 4 } },
+  balanced: { page: [0.08, 0.04, 0.015], dark: 0.05, reply: 0.06, yours: 0.88, isSolid: true, mark: { light: 10, dark: 7 } },
+  bold: { page: [0.15, 0.09, 0.04], dark: 0.13, reply: 0.16, yours: 0.8, isSolid: true, mark: { light: 18, dark: 13 } },
+}
+/** The least contrast text may have. The apps refuse anything under 3:1. */
+export const CONTRAST = { low: 3, standard: 4.5, high: 7 }
+const strengthOf = brand => STRENGTH[brand.strength ?? 'balanced']
+const floorOf = brand => CONTRAST[brand.contrast ?? 'standard']
+
 // A terminal's own background can't be read, so these stand in for it.
 export const GROUND = { dark: '#1E1E1E', light: '#FFFFFF' }
 
@@ -14,6 +25,8 @@ export function terminalTheme(brand, mode) {
   const [toward, away] = isDark ? ['#FFFFFF', '#000000'] : ['#000000', '#FFFFFF']
   const given = brand.terminal?.[mode] ?? {}
   const fixes = []
+  const strength = strengthOf(brand)
+  const floor = floorOf(brand)
   const text = given.text ?? (isDark ? '#F5F5F4' : '#1A1A1A')
 
   // Blocks come first: they are the grounds everything else is read on.
@@ -24,12 +37,12 @@ export function terminalTheme(brand, mode) {
     if (given[name] && color !== wanted.toUpperCase()) fixes.push({ mode, name, from: wanted, to: color })
     return color
   }
-  const yours = block('userBlock', given.userBlock ?? (isDark ? brand.primary : mix(brand.primary, '#FFFFFF', 0.88)))
-  const reply = block('replyBlock', given.replyBlock ?? (isDark ? mix('#1D2025', brand.primary, 0.06) : mix('#F4F4F5', brand.primary, 0.03)))
+  const yours = block('userBlock', given.userBlock ?? (isDark ? brand.primary : readable(mix(brand.primary, '#FFFFFF', strength.yours), ['#FFFFFF'], '#000000', 1.12)))
+  const reply = block('replyBlock', given.replyBlock ?? (isDark ? mix('#1D2025', brand.primary, strength.reply) : mix('#F4F4F5', brand.primary, strength.reply / 2)))
   const grounds = [GROUND[mode], yours, reply]
 
   const words = (name, wanted) => {
-    const color = readable(wanted, grounds, toward)
+    const color = readable(wanted, grounds, toward, floor)
     if (!color) throw new Error(`${mode} ${name}: ${wanted} can't be made readable on the blocks`)
     if ((given[name] || name === 'accent') && color !== wanted.toUpperCase()) fixes.push({ mode, name, from: wanted, to: color })
     return color
@@ -58,40 +71,42 @@ export function terminalTheme(brand, mode) {
   return { overrides, fixes, lowest: Math.min(...[text, accent, quiet, faint, ...Object.values(status)].map(c => worst(c, grounds))) }
 }
 
+// A tinted page takes a little contrast from these, so they go deeper than the app's own.
 const GIT_ON_TINT = { added: '#116329', removed: '#A40E26', modified: '#6F5200', merged: '#6639BA', closed: '#B3261E', conflicting: '#8A3F0C', draft: '#57606A' }
 
 /** What `makeColors` (Claude Code's own helper) needs for the desktop and mobile apps. `step` sets how far apart surfaces sit. */
 export function appDefinition(brand, step = 1) {
   const p = brand.primary
+  const { page, dark: tint } = strengthOf(brand)
   const from = (base, tint, t) => mix(mix(base, p, tint), '#FFFFFF', t * step)
   const light = {
-    'surface-0': mix('#FFFFFF', p, 0.08), 'surface-1': mix('#FFFFFF', p, 0.04), 'surface-2': mix('#FFFFFF', p, 0.015),
+    'surface-0': mix('#FFFFFF', p, page[0]), 'surface-1': mix('#FFFFFF', p, page[1]), 'surface-2': mix('#FFFFFF', p, page[2]),
     'text-primary': '#0A0A0A', 'text-secondary': '#44403C', 'text-muted': '#57534E',
     ...brand.app?.light,
   }
   const dark = {
-    'surface-0': from('#131417', 0.05, 0), 'surface-1': from('#131417', 0.05, 0.03),
-    'surface-2': from('#131417', 0.05, 0.06), 'surface-3': from('#131417', 0.05, 0.09),
+    'surface-0': from('#131417', tint, 0), 'surface-1': from('#131417', tint, 0.03),
+    'surface-2': from('#131417', tint, 0.06), 'surface-3': from('#131417', tint, 0.09),
     'text-primary': '#F5F5F4', 'text-secondary': '#CFCDCA', 'text-muted': '#ABA8A4',
     ...brand.app?.dark,
   }
   return {
     label: brand.name,
     roles: { accent: brand.accent ?? p },
-    // A tinted page takes a little contrast from these, so they go deeper than the app's own.
-    light: { gray: { anchors: light }, git: GIT_ON_TINT },
+    light: { gray: { anchors: light }, git: Object.fromEntries(Object.entries(GIT_ON_TINT).map(([k, v]) => [k, readable(v, [light['surface-0']], '#000000', Math.max(5, floorOf(brand)))])) },
     dark: { gray: { anchors: dark } },
+    ...(brand.contrast === 'high' && { contrast: 'more' }),
   }
 }
 
-/** The person's own messages in the apps: solid brand colour in light mode, the terminal's block in dark. */
+/** The person's own messages in the apps: solid brand colour in light mode, the terminal's block in dark or when subtle. */
 export function messageInputs(brand, mode, overrides) {
-  const page = appDefinition(brand).light.gray.anchors['surface-0']
-  // A brand colour as pale as the page would leave no bubble to see.
-  const isSolid = mode === 'light' && contrast(brand.primary, page) >= 1.5
-  if (!isSolid) return { 'bg-user-message': overrides.userMessageBackground, 'text-user-message': overrides.text }
+  if (mode === 'dark' || !strengthOf(brand).isSolid) return { 'bg-user-message': overrides.userMessageBackground, 'text-user-message': overrides.text }
   const text = contrast('#FFFFFF', brand.primary) >= 4.5 ? '#FFFFFF' : '#0A0A0A'
-  return { 'bg-user-message': brand.primary, 'text-user-message': text }
+  const page = appDefinition(brand).light.gray.anchors['surface-1']
+  // A brand colour as pale as the page would leave no bubble to see.
+  const seen = readable(brand.primary, [page], '#000000', 1.3)
+  return { 'bg-user-message': readable(seen, [text], text === '#FFFFFF' ? '#000000' : '#FFFFFF', floorOf(brand)), 'text-user-message': text }
 }
 
 export { contrast }

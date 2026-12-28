@@ -1,4 +1,27 @@
-import { BRAND } from './brand'
+import type { PluginOptions, ThemeColors, ThemeSetArgs } from 'claude-code'
+
+import { BRAND, SCENE, SOUND, STYLE } from './brand'
+
+type Parts = typeof BRAND.has
+
+/** The parts to show: built in by the company, and not switched off by this person. */
+export const partsFor = (options: PluginOptions): Parts =>
+  Object.fromEntries(Object.entries(BRAND.has).map(([part, isIn]) => [part, isIn && options[part] !== false])) as Parts
+
+/** The backdrop, held still for someone who switched movement off. */
+export const sceneFor = (has: Parts): string | null =>
+  !has.background || SCENE === null ? null : has.animation ? SCENE : SCENE.replace(/@keyframes k.*?(?=<\/style>)/, '')
+
+/** The themes to try, fullest first. */
+export function themesFor(colors: ThemeColors, has: Parts): ThemeSetArgs[] {
+  const plain = (inputs: ThemeColors['inputs']['light']) =>
+    inputs && Object.fromEntries(Object.entries(inputs).filter(([name]) => !name.endsWith('-user-message'))) as typeof inputs
+  const base = has.messages ? colors : { ...colors, inputs: { light: plain(colors.inputs.light), dark: plain(colors.inputs.dark) } }
+  const backdrop = has.background ? { backdrop: { scene: 'mark', glass: { blur: 0 } } } : {}
+  const full: ThemeSetArgs = { colors: base, ...backdrop, ...(has.font && STYLE ? { style: STYLE } : {}), ...(has.sound && SOUND ? { sound: SOUND } : {}) }
+  return [full, { colors: base, ...backdrop }, { colors: base }]
+    .filter((theme, i, all) => i === 0 || Object.keys(theme).length < Object.keys(all[i - 1]!).length)
+}
 
 /** Which logo suits the theme. Null where the background can't be known: plain letters read on both. */
 export function toneOf(theme: unknown): 'dark' | 'light' | null {
