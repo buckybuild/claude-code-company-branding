@@ -14,7 +14,6 @@ Look before you ask: a design guide, a Tailwind or CSS theme, a press kit, the c
 - `name` and `primary`, a six-digit hex colour. These two are enough to build.
 - A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo.
 - The symbol alone as a one-colour SVG, if they have one. The desktop app draws it faint behind the chat.
-- A few working words in the company's own plain language. Use what people there really say. Leave out puns on the company's name; they wear thin by the tenth time.
 
 Ask only for what you can't find. Everything else has a default, so build first and let the person react to the preview. Then use these, and only when asked:
 
@@ -24,6 +23,20 @@ Ask only for what you can't find. Everything else has a default, so build first 
 - `font`, `sound` and `background.animation` stay off unless the person asks for them.
 
 Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
+
+### Working words
+
+Claude Code shows a short word while it works, such as "Baking…". Ask one question: keep Claude Code's own words, or have some written for the company? For the second, offer three sets, each with two or three real samples made for this company:
+
+- **Plain:** what its people say about their work. A property firm: "Checking the details".
+- **Playful:** its trade, with a light touch. A popcorn maker: "Shaking the pan".
+- **Funny:** jokes its people would get. A property firm: "Blaming the last contractor".
+
+Then write one to three words for each phase in the set they pick, or use their own. If they keep Claude Code's words, or don't answer, leave `words` out.
+
+- Each one must still fit what Claude is doing then, and read well before "…". `done` must read well before "for 12s".
+- Keep to about three words. People see these all day, so a joke has to stand the tenth time.
+- Nothing about customers, staff by name, or anything that would look bad in a shared screen.
 
 ## 2. Build
 
