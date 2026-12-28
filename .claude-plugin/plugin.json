@@ -1,6 +1,6 @@
 {
-  "name": "livery",
-  "displayName": "Livery",
+  "name": "company-branding",
+  "displayName": "Company Branding",
   "version": "0.1.0",
   "description": "Turns a company's brand file into a Claude Code look the whole team can install: theme, logo, message blocks, status line and working words.",
   "license": "MIT"

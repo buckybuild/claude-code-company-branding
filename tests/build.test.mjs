@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { contrast, readable } from '../skills/livery/scripts/color.mjs'
-import { build, readBrand } from '../skills/livery/scripts/livery.mjs'
-import { GROUND, terminalTheme } from '../skills/livery/scripts/palette.mjs'
+import { contrast, readable } from '../skills/company-branding/scripts/color.mjs'
+import { build, readBrand } from '../skills/company-branding/scripts/build.mjs'
+import { GROUND, terminalTheme } from '../skills/company-branding/scripts/palette.mjs'
 
-const temp = () => mkdtempSync(join(tmpdir(), 'livery-'))
+const temp = () => mkdtempSync(join(tmpdir(), 'branding-'))
 const brandFile = brand => { const path = join(temp(), 'brand.json'); writeFileSync(path, JSON.stringify(brand)); return path }
 
 test('contrast matches the WCAG ends', () => {

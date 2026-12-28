@@ -17,4 +17,4 @@ The desktop and mobile apps take the colours by themselves.
 
 ## Change it
 
-Built with Livery. Edit the brand file and build again; don't edit `hooks/brand.ts` or `themes/` by hand.
+Built with Company Branding. Edit the brand file and build again; don't edit `hooks/brand.ts` or `themes/` by hand.

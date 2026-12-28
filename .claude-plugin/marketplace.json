@@ -1,5 +1,5 @@
 {
-  "name": "livery",
-  "owner": { "name": "Livery contributors" },
-  "plugins": [{ "name": "livery", "source": "./", "description": "Turns a company's brand file into a Claude Code look the whole team can install." }]
+  "name": "company-branding",
+  "owner": { "name": "Company Branding contributors" },
+  "plugins": [{ "name": "company-branding", "source": "./", "description": "Turns a company's brand file into a Claude Code look the whole team can install." }]
 }

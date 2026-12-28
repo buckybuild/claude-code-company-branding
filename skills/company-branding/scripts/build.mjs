@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds a company's Claude Code look from its brand file. No packages needed; Node 20 or later.
-//   node livery.mjs <brand.json> --out <folder> [--make-colors <path to make-colors.js>]
+//   node build.mjs <brand.json> --out <folder> [--make-colors <path to make-colors.js>]
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -95,7 +95,7 @@ export async function build(brandPath, out, helper) {
     writeFileSync(join(folder, `themes/${brand.slug}${mode === 'light' ? '-light' : ''}.json`), json({ name: `${brand.name}${mode === 'light' ? ' light' : ''}`, base: mode, overrides: themes[mode].overrides }))
   for (const key of ['onDark', 'onLight']) if (brand.logo[key]) copyFileSync(brand.logo[key].file, join(folder, `assets/logo-${key === 'onDark' ? 'on-dark' : 'on-light'}.png`))
 
-  writeFileSync(join(folder, 'hooks/brand.ts'), `// Written by Livery from ${brand.name}'s brand file. Change that file and build again.
+  writeFileSync(join(folder, 'hooks/brand.ts'), `// Written by Company Branding from ${brand.name}'s brand file. Change that file and build again.
 import type { ThemeColors } from 'claude-code'
 
 export const BRAND = ${JSON.stringify({
@@ -121,7 +121,7 @@ export const APP_COLORS = ${app ? JSON.stringify(app.theme) : 'null'} as unknown
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [brandPath, ...rest] = process.argv.slice(2)
   const option = name => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
-  if (!brandPath) { console.error('Usage: node livery.mjs <brand.json> --out <folder> [--make-colors <make-colors.js>]'); process.exit(1) }
+  if (!brandPath) { console.error('Usage: node build.mjs <brand.json> --out <folder> [--make-colors <make-colors.js>]'); process.exit(1) }
   try {
     const made = await build(brandPath, option('--out') ?? 'out', option('--make-colors'))
     console.log(`Plugin:  ${made.folder}\nPreview: ${made.page}`)

@@ -1,9 +1,9 @@
 ---
-name: livery
-description: Build a company's Claude Code look from its brand - terminal and app colours, logo on the start screen, message blocks, status line and working words - as a plugin the whole team can install. Use when someone wants Claude Code to match their company or a client's brand, asks for a branded or company theme, or wants to change a look built with Livery.
+name: company-branding
+description: Build a company's Claude Code look from its brand - terminal and app colours, logo on the start screen, message blocks, status line and working words - as a plugin the whole team can install. Use when someone wants Claude Code to match their company or a client's brand, asks for a branded or company theme, or wants to change a look built with Company Branding.
 ---
 
-# Livery
+# Company Branding
 
 One `brand.json` in, one `<company>-look` plugin out. The script does the colour maths; your job is to find the brand, show it, and get a yes before anyone installs it.
 
@@ -20,7 +20,7 @@ Ask only for what you can't find. Write `brand.json` beside the logos, in a fold
 ## 2. Build
 
 ```
-node <this skill's folder>/scripts/livery.mjs <brand.json> --out <folder> --make-colors <path>/make-colors.js
+node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --make-colors <path>/make-colors.js
 ```
 
 `make-colors.js` comes with Claude Code's own `plugin-authoring` skill. Load that skill and use the file in its folder. Without it the look covers the terminal alone; say so.
