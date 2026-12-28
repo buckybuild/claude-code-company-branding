@@ -64,6 +64,8 @@ The same tool at `"strength": "bold"`, for a louder company:
 
 **Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which.
 
+**Words that sound like you.** While Claude works it shows a short word. Keep its own, or ask for some written for your company: plain, playful or funny. A popcorn maker might see "Shaking the pan…", then "Popped for 12s".
+
 **Each person keeps a say.** Anyone can switch off a part for themselves in `/config`, and keep the rest.
 
 ## Good to know

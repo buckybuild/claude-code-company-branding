@@ -44,7 +44,7 @@ Only `name` and `primary` are required. Colours are six-digit hex. Paths are rel
 | `words.working` | Replaces "Working" in the desktop app, where it names no step. Avoid "Thinking", which the app may add beside it | "Working" |
 | `words.done` | Closes a turn: "**Done** for 12s" | Claude Code's own |
 
-There is no sound at all without a `sound` field.
+There is no sound at all without a `sound` field. Without `words`, Claude Code keeps its own.
 
 ## Exact colours
 
