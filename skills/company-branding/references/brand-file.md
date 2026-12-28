@@ -15,6 +15,7 @@ Only `name` and `primary` are required. Colours are six-digit hex. Paths are rel
 | `logo.rows`, `logo.columns` | Size on the start screen, in terminal cells | 3 rows, and columns to fit |
 | `logo.letters` | Lines of text for terminals that can't show pictures | The name in bold |
 | `words.requesting`, `thinking`, `tool-input`, `tool-use`, `responding` | Words for what Claude is doing | Claude Code's own |
+| `words.working` | Replaces "Working" in the desktop app, where it names no step. Avoid "Thinking", which the app may add beside it | "Working" |
 | `words.done` | Closes a turn: "**Done** for 12s" | Claude Code's own |
 | `terminal.dark`, `terminal.light` | Set any of `text`, `accent`, `userBlock`, `replyBlock`, `quiet`, `faint`, `success`, `warning`, `error` | Worked out from `primary` |
 | `app.dark`, `app.light` | Desktop and mobile greys: `surface-0` to `surface-3`, `text-primary`, `text-secondary`, `text-muted` | Light tints of `primary`, and dark greys |

@@ -16,6 +16,6 @@ export function readMark(svg) {
   return { viewBox, body, isStroked: /\bfill="none"/.test(open) }
 }
 
-/** Pinned to the bottom right, above the message box: clear of the first messages, which start at the top. */
+/** Centred in the window. A scene can't see whether the sidebar is open, so it can't centre on the chat alone. */
 export const sceneOf = ({ primary, logo: { mark } }) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMaxYMax meet"><style>.m{color:${primary};opacity:.1}@media (prefers-color-scheme:dark){.m{color:#fff;opacity:.07}}</style><svg class="m" x="590" y="400" width="470" height="470" viewBox="${mark.viewBox}" fill="${mark.isStroked ? 'none' : 'currentColor'}">${mark.body}</svg></svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"><style>.m{color:${primary};opacity:.1}@media (prefers-color-scheme:dark){.m{color:#fff;opacity:.07}}</style><svg class="m" x="250" y="250" width="500" height="500" viewBox="${mark.viewBox}" fill="${mark.isStroked ? 'none' : 'currentColor'}">${mark.body}</svg></svg>`

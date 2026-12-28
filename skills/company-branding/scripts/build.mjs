@@ -28,7 +28,7 @@ export function readBrand(path) {
 
   brand.words ??= {}
   for (const [phase, list] of Object.entries(brand.words)) {
-    if (![...PHASES, 'done'].includes(phase)) fail(`words.${phase}: use ${[...PHASES, 'done'].join(', ')}`)
+    if (![...PHASES, 'working', 'done'].includes(phase)) fail(`words.${phase}: use ${[...PHASES, 'working', 'done'].join(', ')}`)
     if (!Array.isArray(list) || list.length === 0 || list.some(w => typeof w !== 'string' || !w.trim() || w.length > 32)) fail(`words.${phase}: give a list of words, each 32 characters or fewer`)
   }
   brand.logo ??= {}

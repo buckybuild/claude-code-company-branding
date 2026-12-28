@@ -106,6 +106,6 @@ for (const [word, isOurs] of [['Working', true], ['Creating notes.md', false]] a
   test(`on the desktop app, "${word}" ${isOurs ? 'becomes our word' : 'stays'}`, async ($, on) => {
     on('ui.render', (_: any, e: any) => ({ type: 'Text', props: {}, children: [e.props.word] }))
     const ui = await $.ui.mount({ ...at('Spinner', { word, message: null, suffix: '…', mode: 'thinking' }), surface: 'desktop' })
-    expect(await ui.find({ type: 'Text', text: isOurs ? wordFor('thinking', word) : word })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: isOurs ? wordFor('working', word) : word })).toBeDefined()
     await ui.unmount()
   })

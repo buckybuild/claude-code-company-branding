@@ -38,9 +38,11 @@ The smallest brand file:
 
 | | Terminal | Desktop and mobile apps |
 |---|---|---|
-| Colours, dark and light | Yes | Built, not yet tested |
-| Your messages in brand colours | Yes | Built, not yet tested |
-| Logo, answer blocks, status line, working words | Yes | No |
+| Colours, dark and light | Yes | Desktop yes; mobile not yet tested |
+| Your messages in brand colours | Yes | Desktop yes; mobile not yet tested |
+| Faint mark behind the chat | No | Desktop yes; mobile not yet tested |
+| Logo, answer blocks, status line | Yes | No |
+| Working words | Yes | One, on desktop: in place of "Working" |
 
 **Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, and tells you which.
 

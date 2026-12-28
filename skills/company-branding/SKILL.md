@@ -13,6 +13,7 @@ Look before you ask: a design guide, a Tailwind or CSS theme, a press kit, the c
 
 - `name` and `primary`, a six-digit hex colour. These two are enough to build.
 - A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo.
+- The symbol alone as a one-colour SVG, if they have one. The desktop app draws it faint behind the chat.
 - A few working words in the company's own plain language. Use what people there really say. Leave out puns on the company's name; they wear thin by the tenth time.
 
 Ask only for what you can't find. Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.

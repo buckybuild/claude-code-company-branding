@@ -109,9 +109,12 @@ export const register: Register = on => {
     return <Svg source={SCENE} alt="" />
   })
 
-  // The desktop app names the step it is on, such as "Creating notes.md". Only its plain "Working" is changed.
+  // The desktop app names the step it is on, such as "Creating notes.md". Only its plain "Working" is changed,
+  // and only by a word given for it: the app may add "Thinking" beside it.
   on('ui.render', { component: 'Spinner' }, ($, e, next) =>
-    e.surface === 'terminal' || e.props.word === 'Working' ? next({ ...e, props: { ...e.props, word: wordFor(e.props.mode, e.props.word) } }) : next(e))
+    e.surface === 'terminal' ? next({ ...e, props: { ...e.props, word: wordFor(e.props.mode, e.props.word) } })
+      : e.props.word === 'Working' ? next({ ...e, props: { ...e.props, word: wordFor('working', e.props.word) } })
+      : next(e))
   on('ui.render', { component: 'TurnDuration' }, ($, e, next) =>
     next({ ...e, props: { ...e.props, word: wordFor('done', e.props.word) } }))
 
