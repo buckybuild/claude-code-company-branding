@@ -9,10 +9,17 @@ One `brand.json` in, one `<company>-look` plugin out. The script does the colour
 
 ## 1. Find the brand
 
-Look before you ask: a design guide, a Tailwind or CSS theme, a press kit, the company's site. You need:
+Look before you ask. In a repository, search in this order and stop when you have what you need:
+
+1. A design guide or brand document, and `brand.json` from an earlier look.
+2. Colours: a Tailwind theme, CSS variables (`--color-primary`, `--brand`), a design-token file, `theme-color` in the HTML or web manifest.
+3. Logos: `logo`, `wordmark`, `icon`, `favicon` and `brand` in file names, in `public`, `static`, `assets` and `docs`.
+4. Name and voice: the README, page titles and marketing copy.
+
+Then the company's site. Say in a line or two what you found and where. You need:
 
 - `name` and `primary`, a six-digit hex colour. These two are enough to build.
-- A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo.
+- A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo. With only one, use it where it can be read and leave the other out: the name shows there in bold. Tell them which one is missing.
 - The symbol alone as a one-colour SVG, if they have one. The desktop app draws it faint behind the chat.
 
 Ask only for what you can't find. Everything else has a default, so build first and let the person react to the preview. Then use these, and only when asked:
@@ -22,7 +29,7 @@ Ask only for what you can't find. Everything else has a default, so build first 
 - Accessibility rules: `contrast: "high"`. Say what `low` costs before you set it.
 - `font`, `sound` and `background.animation` stay off unless the person asks for them.
 
-Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
+Write `brand.json` beside the logos, in `.claude/branding/` of the repository, or a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
 
 ### Working words
 
@@ -32,7 +39,7 @@ Claude Code shows a short word while it works, such as "Baking…". Ask one ques
 - **Playful:** its trade, with a light touch. A popcorn maker: "Shaking the pan".
 - **Funny:** jokes its people would get. A property firm: "Blaming the last contractor".
 
-Then write one to three words for each phase in the set they pick, or use their own. If they keep Claude Code's words, or don't answer, leave `words` out.
+Then write one to three words for each phase in the set they pick, or use their own: `requesting`, `thinking`, `tool-input`, `tool-use`, `responding`, `working` (the desktop app) and `done`. For "you pick", use Plain. If they keep Claude Code's words, or don't answer, leave `words` out.
 
 - Each one must still fit what Claude is doing then, and read well before "…". `done` must read well before "for 12s".
 - Keep to about three words. People see these all day, so a joke has to stand the tenth time.
@@ -49,7 +56,7 @@ node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --json
 
 The desktop and mobile apps need `make-colors.js`, which comes with Claude Code's own `plugin-authoring` skill. Load that skill first and the script finds the file, or pass it with `--make-colors <path>`. If the answer says `"desktop": { "included": false }`, the look covers the terminal alone; say so.
 
-The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs.
+The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs. `desktop.notes` lists small contrast misses in the app's own parts: mention one only when it names text (`text-…` or `on-…`), and leave them unless the person minds.
 
 ## 3. Show it
 
@@ -67,4 +74,31 @@ The last one opens a session with the look on. The person then types `/theme` an
 
 ## 5. Share it
 
-Ask who it is for. For the company's own people, publish it to their organization's plugin library, or a private repository. Make it public only when they say so in those words: it carries their logo.
+If they asked for the look in a repository, do that. Otherwise ask who it is for.
+
+### Everyone who works in a repository
+
+This is the easiest for a team: nobody installs anything. After the yes to the preview:
+
+```
+node <this skill's folder>/scripts/build.mjs <brand.json> --repo <repository's top folder> --json
+```
+
+It writes `.claude/skills/<company>-look/`, which Claude Code loads for anyone who opens that folder and trusts it. It leaves the plugin's tests out, so the repository's own test run doesn't meet them; section 4 checked them already. Then:
+
+1. If `repo.ignored` lists files, git leaves them out and nobody else gets the look. Offer the smallest `.gitignore` change that lets in that folder and the brand folder.
+2. Ask: "Should the terminal colours turn on for everyone, or should each person choose?" Each person choosing is the default: they type `/theme` once. For everyone, build again with `--theme dark` or `--theme light`. Say first that it wins over each person's own theme in this repository, and is hard to read on a terminal of the other kind. Don't use it for a team with both.
+3. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick the company's name.
+4. Show the list of changed files. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
+
+To change it later, edit the brand file and run the same command. Teammates get it with their next pull and a new session.
+
+### The whole company, in every folder
+
+Publish it to their organization's plugin library, or a private repository.
+
+Make a look public only when they say so in those words: it carries their logo.
+
+## 6. Finish
+
+Tell them, in a few lines: what is on, what is missing (a logo, the desktop colours), what each teammate does, and what they still have to do themselves.

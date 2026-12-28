@@ -7,7 +7,7 @@ import test from 'node:test'
 
 import { contrast, readable } from '../skills/company-branding/scripts/color.mjs'
 import { SCHEMA } from '../skills/company-branding/scripts/brand.mjs'
-import { build, findHelper, readBrand } from '../skills/company-branding/scripts/build.mjs'
+import { build, findHelper, readBrand, setUp } from '../skills/company-branding/scripts/build.mjs'
 import { readMark, sceneOf } from '../skills/company-branding/scripts/backdrop.mjs'
 import { CONTRAST, GROUND, messageInputs, terminalTheme } from '../skills/company-branding/scripts/palette.mjs'
 
@@ -123,4 +123,40 @@ test('parts, mark place and movement reach the plugin', async () => {
   assert.match(scene({ opacity: 25 }), /opacity:0\.25/)
   assert.doesNotMatch(scene({}), /@keyframes|FFF3A3/)
   assert.match(scene({ animation: 'drift' }), /@keyframes.*prefers-reduced-motion/)
+})
+
+test('a look set up in a repository keeps its settings and its tests clean', async () => {
+  const root = temp()
+  execFileSync('git', ['init', '-q', root])
+  mkdirSync(join(root, '.claude'))
+  const settings = join(root, '.claude/settings.json')
+  writeFileSync(settings, '{"model":"opus"}')
+  const brand = brandFile({ name: 'Acme', primary: '#C2410C' })
+
+  const made = await setUp(brand, root)
+  assert.deepEqual(readdirSync(join(root, '.claude/skills')), ['acme-look'])
+  assert.ok(!readdirSync(made.folder).includes('tests'))
+  assert.equal(readFileSync(settings, 'utf8'), '{"model":"opus"}')
+  assert.deepEqual(made.ignored, [])
+  assert.match(readFileSync(join(made.folder, 'README.md'), 'utf8'), /nothing to install/)
+
+  await setUp(brand, root, undefined, 'light')
+  assert.deepEqual(JSON.parse(readFileSync(settings)), { model: 'opus', theme: 'custom:acme-look:acme-light' })
+
+  writeFileSync(join(root, '.gitignore'), '.claude/\n')
+  assert.equal((await setUp(brand, root)).ignored.length, 2)
+})
+
+test("setting up never writes over someone else's theme, broken settings or folder", async () => {
+  const brand = brandFile({ name: 'Acme', primary: '#C2410C' })
+  for (const [text, says] of [['{"theme":"dark"}', /already sets the theme "dark"/], ['{oops', /not valid JSON/]]) {
+    const root = temp()
+    mkdirSync(join(root, '.claude'))
+    writeFileSync(join(root, '.claude/settings.json'), text)
+    await assert.rejects(setUp(brand, root, undefined, 'dark'), says)
+    assert.deepEqual(readdirSync(join(root, '.claude')), ['settings.json'])
+  }
+  const root = temp()
+  mkdirSync(join(root, '.claude/skills/acme-look'), { recursive: true })
+  await assert.rejects(setUp(brand, root), /there already/)
 })
