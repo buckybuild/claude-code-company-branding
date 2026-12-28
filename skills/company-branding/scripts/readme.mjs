@@ -33,6 +33,6 @@ ${parts.length ? `## What you get\n\n${parts.map(part => `- ${part}`).join('\n')
 ${isInRepo ? `- **All of it:** \`claude plugin disable ${plugin}@skills-dir --scope local\`\n` : ''}
 ## Change it
 
-Built with [Company Branding](https://github.com/markbucky/claude-code-company-branding). Change the brand file and build again; don't edit these files by hand.
+Built with [Company Branding](https://github.com/buckybuild/claude-code-company-branding). Change the brand file and build again; don't edit these files by hand.
 `
 }
