@@ -6,24 +6,39 @@ Claude Code in your company's colours, from one brand file.
 
 It puts your brand on Claude Code: your logo on the start screen, your colours in the terminal and the apps, message blocks, a status line, and your own working words. The result is a plugin your whole team can install.
 
-## Use it
+## Set it up for your company
 
-In Claude Code:
+Open your company's repository in Claude Code, in the terminal or the desktop app, and paste this:
+
+```
+Set up a Claude Code look for our company in this repository.
+
+Clone https://github.com/markbucky/claude-code-company-branding into a temporary folder
+outside this repository, read skills/company-branding/SKILL.md there, and follow it.
+
+- Scan this repository for our name, colours, logos and tone of voice. Tell me what you
+  found, and ask only for what you can't find.
+- Show me the preview and wait for my yes.
+- Then set it up so everyone who works in this repository gets it.
+- Don't commit, push or publish anything until I say so.
+```
+
+Claude finds your brand, shows you a preview, and puts the look in `.claude/skills/`. You need Node 20 or later. Tested with Claude Code 2.1.358; update if the look doesn't show.
+
+**What your teammates do:** pull, open the repository in Claude Code, and trust it. There is nothing to install. In a terminal, they type `/theme` once and pick your company's name.
+
+### Other ways
+
+To make looks often, install the tool, then ask "Make a Claude Code look for our company":
 
 ```
 /plugin install company-branding --marketplace markbucky/claude-code-company-branding
 ```
 
-Then ask for it:
-
-> Make a Claude Code look for our company.
-
-Claude finds your brand, builds the plugin and shows you a preview before anything is installed.
-
 Or run it yourself with Node 20 or later:
 
 ```
-node skills/company-branding/scripts/build.mjs examples/acme/brand.json --out out
+node skills/company-branding/scripts/build.mjs brand.json --repo .
 ```
 
 The smallest brand file:
@@ -62,7 +77,7 @@ The same tool at `"strength": "bold"`, for a louder company:
 | Working words | Yes | One, on desktop: in place of "Working" |
 | Message font, sounds, moving mark (all off unless you ask) | No | Desktop yes |
 
-**Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which.
+**Text stays readable.** Any brand colour works, even yellow. In the terminal and in your messages, Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which. It lists any small misses in the desktop app's own buttons and labels.
 
 **Words that sound like you.** While Claude works it shows a short word. Keep its own, or ask for some written for your company: plain, playful or funny. A popcorn maker might see "Shaking the pan…", then "Popped for 12s".
 
@@ -70,7 +85,9 @@ The same tool at `"strength": "bold"`, for a louder company:
 
 ## Good to know
 
-- Each person picks the theme once, in `/theme`. A plugin can't do that for them.
+- Each person picks the terminal theme once, in `/theme`. You can pick it for a whole repository, but then it wins over their own choice.
+- A look in a repository loads when Claude Code opens the top folder, not one inside it. Some organizations block plugins in repositories.
+- Anyone can turn it all off for themselves: `claude plugin disable <company>-look@skills-dir --scope local`.
 - Logos show as pictures in Ghostty and kitty. Other terminals show letters.
 - A `statusLine` someone already has stays.
 - App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill and isn't ours to include. Ask Claude to load that skill once, and the script finds your copy.

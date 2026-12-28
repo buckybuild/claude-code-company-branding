@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Builds a company's Claude Code look from its brand file. No packages needed; Node 20 or later.
 //   node build.mjs <brand.json> --out <folder> [--make-colors <path to make-colors.js>] [--json]
+//   node build.mjs <brand.json> --repo <repository> [--theme dark|light] [--json]
 //   node build.mjs <brand.json> --check [--json]
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { sceneOf } from './backdrop.mjs'
@@ -12,6 +14,7 @@ import { BrandError, readBrand } from './brand.mjs'
 import { soundOf, styleOf } from './desktop.mjs'
 import { appDefinition, messageInputs, terminalTheme } from './palette.mjs'
 import { preview } from './preview.mjs'
+import { readme } from './readme.mjs'
 
 export { readBrand }
 
@@ -78,7 +81,7 @@ function copyTemplate(from, to, fill) {
   }
 }
 
-export async function build(brandPath, out, helper) {
+export async function build(brandPath, out, helper, { pages = out, isInRepo = false } = {}) {
   const brand = readBrand(brandPath)
   const plugin = `${brand.slug}-look`
   const folder = join(resolve(out), plugin)
@@ -98,6 +101,7 @@ export async function build(brandPath, out, helper) {
   // A file the last build wrote and this one doesn't would stay on.
   for (const part of ['themes', 'assets']) rmSync(join(folder, part), { recursive: true, force: true })
   copyTemplate(TEMPLATE, folder, text => text.replaceAll('__PLUGIN__', plugin).replaceAll('__SLUG__', brand.slug).replaceAll('__NAME__', brand.name))
+  writeFileSync(join(folder, 'README.md'), readme(brand, plugin, has, app !== null, isInRepo))
   mkdirSync(join(folder, '.claude-plugin'), { recursive: true })
   mkdirSync(join(folder, 'themes'), { recursive: true })
   mkdirSync(join(folder, 'assets'), { recursive: true })
@@ -143,9 +147,49 @@ export const SCENE: string | null = ${JSON.stringify(scene)}
 export const STYLE = ${JSON.stringify(style)} as unknown as ThemeStyle | null
 export const SOUND = ${JSON.stringify(sound)} as unknown as ThemeSound | null
 `)
-  const page = join(resolve(out), `${plugin}-preview.html`)
+  const page = join(resolve(pages), `${plugin}-preview.html`)
   writeFileSync(page, preview(brand, themes, app, scene))
   return { plugin, folder, page, themes, app, has }
+}
+
+/**
+ * Puts the look in a repository, where Claude Code loads it for everyone who opens and trusts it.
+ * `theme` also picks the terminal theme for them all, over each person's own choice.
+ */
+export async function setUp(brandPath, repo, helper, theme) {
+  const root = resolve(repo)
+  if (!existsSync(root)) fail(`no folder at ${root}`)
+  if (theme !== undefined && !['dark', 'light'].includes(theme)) fail('--theme must be dark or light')
+  const brand = readBrand(brandPath)
+  const skills = join(root, '.claude/skills')
+  const folder = join(skills, `${brand.slug}-look`)
+  if (existsSync(folder) && !(existsSync(join(folder, 'hooks/brand.ts')) && readFileSync(join(folder, 'hooks/brand.ts'), 'utf8').startsWith('// Written by Company Branding'))) fail(`${folder} is there already and isn't a look built here; give the brand another slug`)
+
+  // Read the settings before anything is written, so a file that can't be read stops it all.
+  const settingsPath = join(root, '.claude/settings.json')
+  let settings
+  if (theme) {
+    try { settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {} } catch { fail(`${settingsPath} is not valid JSON, so the theme can't be added`) }
+    const wanted = `custom:${brand.slug}-look:${brand.slug}${theme === 'light' ? '-light' : ''}`
+    if (settings.theme && !settings.theme.startsWith(`custom:${brand.slug}-look:`)) fail(`${settingsPath} already sets the theme "${settings.theme}"`)
+    settings.theme = wanted
+  }
+
+  const made = await build(brandPath, skills, helper, { pages: mkdtempSync(join(tmpdir(), 'company-branding-')), isInRepo: true })
+  // The repository's own test runner would pick these up, and can't run them.
+  rmSync(join(folder, 'tests'), { recursive: true, force: true })
+  // Claude Code may write its types here for an editor.
+  writeFileSync(join(folder, '.gitignore'), '.claude-plugin/types/\ntsconfig.json\n')
+  if (settings) writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
+
+  const files = ['.claude-plugin/plugin.json', 'hooks/brand.ts'].map(file => join(folder, file))
+  if (settings) files.push(settingsPath)
+  // The brand file too, or the next person can't change the look.
+  const brandAt = realpathSync(brandPath)
+  if (brandAt.startsWith(realpathSync(root) + sep)) files.push(brandAt)
+  const git = spawnSync('git', ['-C', root, 'check-ignore', ...files], { encoding: 'utf8' })
+  const isGit = !git.error && git.status !== 128
+  return { ...made, settings: settings ? settingsPath : null, isGit, ignored: isGit ? git.stdout.trim().split('\n').filter(Boolean) : [] }
 }
 
 // Node gives this file's real path, so a plugin folder reached through a link has to be resolved too.
@@ -155,7 +199,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const isJson = rest.includes('--json')
   const say = (data, lines) => console.log(isJson ? JSON.stringify(data, null, 2) : lines.join('\n'))
   if (!brandPath || brandPath.startsWith('--')) {
-    console.error('Usage:\n  node build.mjs <brand.json> --check [--json]\n  node build.mjs <brand.json> --out <folder> [--make-colors <make-colors.js>] [--json]')
+    console.error('Usage:\n  node build.mjs <brand.json> --check [--json]\n  node build.mjs <brand.json> --repo <repository> [--theme dark|light] [--make-colors <make-colors.js>] [--json]\n  node build.mjs <brand.json> --out <folder> [--make-colors <make-colors.js>] [--json]')
     process.exit(1)
   }
   try {
@@ -163,11 +207,16 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       const brand = readBrand(brandPath)
       say({ ok: true, plugin: `${brand.slug}-look` }, [`${brandPath} is fine.`])
     } else {
-      const made = await build(brandPath, option('--out') ?? 'out', option('--make-colors') ?? findHelper())
+      const helper = option('--make-colors') ?? findHelper()
+      const repo = option('--repo')
+      if (rest.includes('--repo') && !repo) fail('--repo needs a folder')
+      const made = repo ? await setUp(brandPath, repo, helper, option('--theme')) : await build(brandPath, option('--out') ?? 'out', helper)
       const moved = [...made.themes.dark.fixes, ...made.themes.light.fixes]
       const parts = Object.keys(made.has).filter(key => made.has[key])
-      say({ ok: true, folder: made.folder, preview: made.page, parts, moved, desktop: made.app ? { included: true, notes: made.app.problems } : { included: false } }, [
-        `Plugin:  ${made.folder}`, `Preview: ${made.page}`, `Parts:   ${parts.join(', ')}`,
+      say({ ok: true, folder: made.folder, preview: made.page, parts, moved, ...(repo && { repo: { settings: made.settings, isGit: made.isGit, ignored: made.ignored } }), desktop: made.app ? { included: true, notes: made.app.problems } : { included: false } }, [
+        `Plugin:  ${made.folder}`, `Preview: ${made.page}`,
+        ...(made.settings ? [`Theme:   set for everyone in ${made.settings}`] : []),
+        ...(made.ignored?.length ? ['', 'WARNING: git ignores these files, so nobody else would get them:', ...made.ignored.map(file => `  ${file}`), ''] : []), `Parts:   ${parts.join(', ')}`,
         ...['dark', 'light'].map(mode => `${mode}: lowest text contrast ${made.themes[mode].lowest.toFixed(1)}:1`),
         ...moved.map(f => `  moved ${f.mode} ${f.name} from ${f.from} to ${f.to} so it can be read`),
         ...(made.app
