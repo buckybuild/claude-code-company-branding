@@ -26,16 +26,18 @@ export function themesFor(colors: ThemeColors, has: Parts): ThemeSetArgs[] {
 /** Which logo suits the theme. Null where the background can't be known: plain letters read on both. */
 export function toneOf(theme: unknown): 'dark' | 'light' | null {
   if (theme === undefined) return 'dark'
-  if (typeof theme !== 'string' || theme === 'auto') return null
-  if (theme.startsWith('custom:') && !theme.startsWith('custom:__PLUGIN__:')) return null
-  return /light/.test(theme) ? 'light' : 'dark'
+  if (theme === `custom:${BRAND.slug}-look:${BRAND.slug}`) return 'dark'
+  if (theme === `custom:${BRAND.slug}-look:${BRAND.slug}-light`) return 'light'
+  if (typeof theme !== 'string') return null
+  if (/^light(?:-daltonized|-ansi)?$/.test(theme)) return 'light'
+  return /^dark(?:-daltonized|-ansi)?$/.test(theme) ? 'dark' : null
 }
 
-/** Answers are kept by their last words, enough to know one again. */
-export const tailOf = (text: string) => text.trim().slice(-200)
-
-/** A turn's answer, not a note between steps. */
-export const isAnswer = (text: string, answers: readonly string[]) => text.trim() !== '' && answers.includes(tailOf(text))
+/** The drawing gives us text but no turn id. Keep 12 bytes per distinct answer, never the text. */
+export async function keyOf(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.trim()))
+  return btoa(String.fromCharCode(...new Uint8Array(digest, 0, 12)))
+}
 
 /** The last thing Claude said before each of the person's prompts, for a chat that was resumed. */
 export function answersIn(messages: readonly { role: string; text: string; toolResults?: readonly unknown[] }[]): string[] {
@@ -44,10 +46,10 @@ export function answersIn(messages: readonly { role: string; text: string; toolR
   for (const m of messages) {
     if (m.role === 'assistant') { if (m.text.trim()) last = m.text; continue }
     if (m.toolResults?.length) { last = ''; continue }
-    if (last) found.push(tailOf(last))
+    if (last) found.push(last)
     last = ''
   }
-  if (last) found.push(tailOf(last))
+  if (last) found.push(last)
   return found
 }
 

@@ -13,12 +13,13 @@ Open your company's repository in Claude Code, in the terminal or the desktop ap
 ```
 Set up a Claude Code look for our company in this repository.
 
-Clone https://github.com/markbucky/claude-code-company-branding into a temporary folder
-outside this repository, read skills/company-branding/SKILL.md there, and follow it.
+In a temporary folder outside this repository, run
+git clone --branch v0.5.0 --depth 1 https://github.com/markbucky/claude-code-company-branding
+Read skills/company-branding/SKILL.md in that checkout and follow it.
 
 - Scan this repository for our name, colours, logos and tone of voice. Tell me what you
-  found, and ask only for what you can't find.
-- Show me the preview and wait for my yes.
+  found. If there are several brands, ask which one to use.
+- Keep Claude Code's working words. Show me the preview and wait for my yes.
 - Then set it up so everyone who works in this repository gets it.
 - Don't commit, push or publish anything until I say so.
 ```
@@ -77,7 +78,7 @@ The same tool at `"strength": "bold"`, for a louder company:
 | Working words | Yes | One, on desktop: in place of "Working" |
 | Message font, sounds, moving mark (all off unless you ask) | No | Desktop yes |
 
-**Text stays readable.** Any brand colour works, even yellow. In the terminal and in your messages, Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which. It lists any small misses in the desktop app's own buttons and labels.
+**Text stays readable.** Any brand colour works, even yellow. In the terminal and in your messages, Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which. It refuses a fixed text colour that misses the target on the assumed terminal background. It lists any small misses in the desktop app's own buttons and labels.
 
 **Words that sound like you.** While Claude works it shows a short word. Keep its own, or ask for some written for your company: plain, playful or funny. A popcorn maker might see "Shaking the pan…", then "Popped for 12s".
 
@@ -85,15 +86,21 @@ The same tool at `"strength": "bold"`, for a louder company:
 
 ## Good to know
 
-- Each person picks the terminal theme once, in `/theme`. You can pick it for a whole repository, but then it wins over their own choice.
+- Each person picks the terminal theme once, in `/theme`. The builder leaves repository settings alone.
 - A look in a repository loads when Claude Code opens the top folder, not one inside it. Some organizations block plugins in repositories.
 - Anyone can turn it all off for themselves: `claude plugin disable <company>-look@skills-dir --scope local`.
 - Logos show as pictures in Ghostty and kitty. Other terminals show letters.
 - A `statusLine` someone already has stays.
-- App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill and isn't ours to include. Ask Claude to load that skill once, and the script finds your copy.
+- App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill and isn't ours to include. Load that skill first. If the builder can't find your copy, pass its path with `--make-colors`.
 - Fonts are generic families, and sounds are made by the app: Claude Code takes no font or sound files.
-- The look runs `git branch` to show your branch. It sends nothing anywhere.
+- The look runs `git branch` only when the status line includes the branch. It sends nothing anywhere.
 - It builds on Claude Code's mods, which are new and may change.
+
+## Rebuild a look
+
+Change the brand file and run the same command again. Keep `.company-branding.json` with the plugin. It records which files the builder wrote and their hashes. Extra files stay. If you edited a generated file, the build stops. Save your changes elsewhere and restore or remove the file before trying again. Older looks without a record are recognised by their hooks and plugin files. On that first upgrade, save any edits to the generated files yourself.
+
+For a shared look, check the Git warnings. Share the brand file, source logos and whole plugin together. A failed Git check means the list of ignored files is unknown.
 
 ## Work on it
 

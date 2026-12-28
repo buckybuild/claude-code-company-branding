@@ -1,5 +1,5 @@
 // Reads a brand file and reports everything wrong with it at once. brand.schema.json holds the rules.
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 import { readMark } from './backdrop.mjs'
@@ -29,6 +29,7 @@ export function check(value, rule, at = '') {
   const type = typeOf(value)
   if (rule.type && !(type === rule.type || (rule.type === 'integer' && Number.isInteger(value)))) return bad(`must be ${/^[aeiou]/.test(rule.type) ? 'an' : 'a'} ${rule.type}, not ${type}`)
   if (type === 'string') {
+    if (/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(value)) return bad('use one line without control characters')
     if (value.length < (rule.minLength ?? 0) || (rule.pattern && !new RegExp(rule.pattern).test(value))) return bad(`${JSON.stringify(value)} doesn't fit. ${rule.description ?? 'Give some text'}`)
     if (value.length > (rule.maxLength ?? Infinity)) return bad(`must be ${rule.maxLength} characters or fewer`)
   }
@@ -65,6 +66,7 @@ export class BrandError extends Error {
 export function readBrand(path) {
   let brand
   try {
+    if (!statSync(path).isFile()) throw new Error('must be a regular file')
     brand = JSON.parse(readFileSync(path, 'utf8'))
   } catch (error) {
     throw new BrandError([{ field: 'the file', message: error.code === 'ENOENT' ? `no file at ${resolve(path)}` : `is not valid JSON (${error.message})` }])
@@ -73,37 +75,58 @@ export function readBrand(path) {
   const isObject = typeOf(brand) === 'object'
   if (isObject && typeof brand.name === 'string' && brand.slug === undefined) {
     brand.slug = brand.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 52).replace(/^-|-$/g, '')
+    if (brand.slug) problems.push(...check(brand.slug, SCHEMA.properties.slug, 'slug'))
     if (!brand.slug && brand.name.trim()) problems.push({ field: 'slug', message: `can't be made from "${brand.name}"; give one, such as "acme"` })
   }
 
   const logo = isObject && typeOf(brand.logo) === 'object' ? { ...brand.logo } : {}
+  if (brand?.parts?.logo === false) {
+    delete logo.onDark
+    delete logo.onLight
+  }
+  if (brand?.parts?.background === false) delete logo.mark
+  const sources = [resolve(path)]
+  const notes = []
   const file = (key, read) => {
-    if (typeof logo[key] !== 'string') return
+    if (typeof logo[key] !== 'string' || problems.some(p => p.field === 'logo.' + key)) return
     const at = resolve(dirname(path), logo[key])
     try {
-      if (!existsSync(at)) throw new Error(`no file at ${at}`)
-      logo[key] = read(readFileSync(at), at)
+      const info = statSync(at, { throwIfNoEntry: false })
+      if (!info) throw new Error(`no file at ${at}`)
+      if (!info.isFile()) throw new Error('must be a regular file')
+      if (info.size > 200_000) throw new Error('must be at most 200 KB')
+      sources.push(at)
+      logo[key] = read(readFileSync(at))
     } catch (error) {
       problems.push({ field: `logo.${key}`, message: error.message })
     }
   }
   for (const key of ['onDark', 'onLight'])
-    file(key, (bytes, at) => {
-      if (bytes.toString('latin1', 1, 4) !== 'PNG') throw new Error('must be a PNG')
-      if (bytes.length > 200_000) throw new Error('must be under 200 KB; 400 pixels wide is plenty')
-      return { file: at, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+    file(key, bytes => {
+      if (bytes.length < 33 || bytes.toString('hex', 0, 16) !== '89504e470d0a1a0a0000000d49484452')
+        throw new Error('must be a PNG with an IHDR header')
+      const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20)
+      if (!width || !height || width > 0x7fffffff || height > 0x7fffffff) throw new Error('invalid PNG dimensions')
+      return { bytes, width, height }
     })
-  file('mark', bytes => readMark(bytes.toString('utf8')))
+  file('mark', bytes => readMark(bytes.toString('utf8'), notes))
   if (problems.length) throw new BrandError(problems)
 
-  const rows = logo.rows ?? 3
-  const shape = logo.onDark ?? logo.onLight
-  // A terminal cell is about twice as tall as it is wide.
-  logo.size = { rows, columns: logo.columns ?? (shape ? Math.min(48, Math.max(2, Math.round((rows * 2 * shape.width) / shape.height))) : 0) }
+  // A terminal cell is about twice as tall as it is wide. Fit each picture separately.
+  for (const key of ['onDark', 'onLight']) {
+    const picture = logo[key]
+    if (!picture) continue
+    const wide = 2 * picture.width / picture.height
+    const columns = logo.columns ?? Math.min(48, Math.max(2, Math.round((logo.rows ?? 3) * wide)))
+    const rows = logo.rows ?? Math.min(12, Math.max(1, Math.round(columns / wide)))
+    picture.size = { rows, columns }
+    if (columns <= 2 || rows === 1 || Math.abs(columns / (rows * wide) - 1) > 0.25)
+      notes.push(`logo.${key} may be hard to read at ${columns} columns by ${rows} ${rows === 1 ? 'row' : 'rows'}. Try a more compact logo or use letters.`)
+  }
   return {
     version: '0.1.0', strength: 'balanced', contrast: 'standard', statusLine: SCHEMA.properties.statusLine.default,
     ...brand,
-    logo, words: brand.words ?? {},
+    sources, notes, logo, words: brand.words ?? {},
     parts: { logo: true, messages: true, statusLine: true, background: true, words: true, ...brand.parts },
     background: { position: 'center', size: 50, animation: 'none', ...brand.background },
     sound: brand.sound && { style: 'soft', on: ['done', 'ask', 'error'], ambience: 'none', ...brand.sound },

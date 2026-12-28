@@ -1,6 +1,8 @@
 // The built look's own README: how a teammate turns it on, and the parts this look has.
 
 export function readme({ name, slug, statusLine }, plugin, has, hasApp, isInRepo) {
+  // Keep company punctuation out of Markdown links and HTML.
+  name = name.replace(/[^\p{L}\p{M}\p{N} .,'’-]/gu, c => `&#${c.codePointAt(0)};`)
   const figures = { folder: 'folder', branch: 'branch', context: 'how full the chat is (amber at 60%, red at 80%)', cost: 'an estimated cost' }
   const parts = [
     has.logo && "**Start screen:** the logo above Claude's. A picture in Ghostty and kitty, letters elsewhere.",
