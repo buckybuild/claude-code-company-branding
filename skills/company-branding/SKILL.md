@@ -16,7 +16,7 @@ Look before you ask. In a repository, search in this order and stop when you hav
 3. Logos: `logo`, `wordmark`, `icon`, `favicon` and `brand` in file names, in `public`, `static`, `assets` and `docs`.
 4. Name and voice: the README, page titles and marketing copy.
 
-Then the company's site. Say in a line or two what you found and where. You need:
+Then the company's site, if the repository or the person names it. Say in a line or two what you found and where. You need:
 
 - `name` and `primary`, a six-digit hex colour. These two are enough to build.
 - A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo. With only one, use it where it can be read and leave the other out: the name shows there in bold. Tell them which one is missing.
@@ -47,6 +47,8 @@ Then write one to three words for each phase in the set they pick, or use their 
 
 ## 2. Build
 
+Load Claude Code's own `plugin-authoring` skill first. The desktop and mobile apps need its `make-colors.js`, and the script finds that file once the skill has loaded.
+
 ```
 node <this skill's folder>/scripts/build.mjs <brand.json> --check --json
 node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --json
@@ -54,7 +56,7 @@ node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --json
 
 `--check` lists every problem with its field; fix them all, then build.
 
-The desktop and mobile apps need `make-colors.js`, which comes with Claude Code's own `plugin-authoring` skill. Load that skill first and the script finds the file, or pass it with `--make-colors <path>`. If the answer says `"desktop": { "included": false }`, the look covers the terminal alone; say so.
+Use a temporary folder for `--out`, outside any repository: this build is for the preview and the checks. If the script doesn't find `make-colors.js`, pass it with `--make-colors <path>`. If the answer says `"desktop": { "included": false }`, the look covers the terminal alone; say so.
 
 The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs. `desktop.notes` lists small contrast misses in the app's own parts: mention one only when it names text (`text-…` or `on-…`), and leave them unless the person minds.
 
@@ -70,7 +72,7 @@ claude plugin test <folder>/<company>-look
 claude --plugin-dir <folder>/<company>-look
 ```
 
-The last one opens a session with the look on. The person then types `/theme` and picks the company's name, since a plugin can't pick a theme for them. In `/config` they can switch off any part for themselves.
+The first two are yours to run. The validator may mention a missing icon, licence or install line: those matter only for Anthropic's public directory. The last one is for the person, if they want to try the look before sharing it: it opens a session with the look on. They then type `/theme` and pick the company's name, since a plugin can't pick a theme for them. In `/config` they can switch off any part for themselves.
 
 ## 5. Share it
 
@@ -86,10 +88,20 @@ node <this skill's folder>/scripts/build.mjs <brand.json> --repo <repository's t
 
 It writes `.claude/skills/<company>-look/`, which Claude Code loads for anyone who opens that folder and trusts it. It leaves the plugin's tests out, so the repository's own test run doesn't meet them; section 4 checked them already. Then:
 
-1. If `repo.ignored` lists files, git leaves them out and nobody else gets the look. Offer the smallest `.gitignore` change that lets in that folder and the brand folder.
+1. If `repo.ignored` lists files, git leaves them out and nobody else gets them. Offer the smallest `.gitignore` change. Git can't let a file back in when its folder is ignored, so a `.claude/` line becomes:
+
+   ```
+   .claude/*
+   !.claude/branding/
+   !.claude/skills/
+   .claude/skills/*
+   !.claude/skills/<company>-look/
+   ```
+
+   If they already share other skills, leave out the fourth line. Build again: `repo.ignored` must be empty.
 2. Ask: "Should the terminal colours turn on for everyone, or should each person choose?" Each person choosing is the default: they type `/theme` once. For everyone, build again with `--theme dark` or `--theme light`. Say first that it wins over each person's own theme in this repository, and is hard to read on a terminal of the other kind. Don't use it for a team with both.
 3. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick the company's name.
-4. Show the list of changed files. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
+4. Show the list of changed files. `claude plugin list` in that folder shows `<company>-look@skills-dir` once the person has trusted it. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
 
 To change it later, edit the brand file and run the same command. Teammates get it with their next pull and a new session.
 

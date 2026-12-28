@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { sceneOf } from './backdrop.mjs'
@@ -184,6 +184,9 @@ export async function setUp(brandPath, repo, helper, theme) {
 
   const files = ['.claude-plugin/plugin.json', 'hooks/brand.ts'].map(file => join(folder, file))
   if (settings) files.push(settingsPath)
+  // The brand file too, or the next person can't change the look.
+  const brandAt = realpathSync(brandPath)
+  if (brandAt.startsWith(realpathSync(root) + sep)) files.push(brandAt)
   const git = spawnSync('git', ['-C', root, 'check-ignore', ...files], { encoding: 'utf8' })
   const isGit = !git.error && git.status !== 128
   return { ...made, settings: settings ? settingsPath : null, isGit, ignored: isGit ? git.stdout.trim().split('\n').filter(Boolean) : [] }
@@ -213,7 +216,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       say({ ok: true, folder: made.folder, preview: made.page, parts, moved, ...(repo && { repo: { settings: made.settings, isGit: made.isGit, ignored: made.ignored } }), desktop: made.app ? { included: true, notes: made.app.problems } : { included: false } }, [
         `Plugin:  ${made.folder}`, `Preview: ${made.page}`,
         ...(made.settings ? [`Theme:   set for everyone in ${made.settings}`] : []),
-        ...(made.ignored?.length ? ['', 'WARNING: git ignores these files, so nobody else would get the look:', ...made.ignored.map(file => `  ${file}`), ''] : []), `Parts:   ${parts.join(', ')}`,
+        ...(made.ignored?.length ? ['', 'WARNING: git ignores these files, so nobody else would get them:', ...made.ignored.map(file => `  ${file}`), ''] : []), `Parts:   ${parts.join(', ')}`,
         ...['dark', 'light'].map(mode => `${mode}: lowest text contrast ${made.themes[mode].lowest.toFixed(1)}:1`),
         ...moved.map(f => `  moved ${f.mode} ${f.name} from ${f.from} to ${f.to} so it can be read`),
         ...(made.app

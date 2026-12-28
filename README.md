@@ -23,7 +23,7 @@ outside this repository, read skills/company-branding/SKILL.md there, and follow
 - Don't commit, push or publish anything until I say so.
 ```
 
-Claude finds your brand, shows you a preview, and puts the look in `.claude/skills/`. You need Node 20 or later.
+Claude finds your brand, shows you a preview, and puts the look in `.claude/skills/`. You need Node 20 or later. Tested with Claude Code 2.1.358; update if the look doesn't show.
 
 **What your teammates do:** pull, open the repository in Claude Code, and trust it. There is nothing to install. In a terminal, they type `/theme` once and pick your company's name.
 
@@ -77,7 +77,7 @@ The same tool at `"strength": "bold"`, for a louder company:
 | Working words | Yes | One, on desktop: in place of "Working" |
 | Message font, sounds, moving mark (all off unless you ask) | No | Desktop yes |
 
-**Text stays readable.** Any brand colour works, even yellow. Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which.
+**Text stays readable.** Any brand colour works, even yellow. In the terminal and in your messages, Company Branding moves the ones that can't be read until they reach 4.5:1, or the level you choose, and tells you which. It lists any small misses in the desktop app's own buttons and labels.
 
 **Words that sound like you.** While Claude works it shows a short word. Keep its own, or ask for some written for your company: plain, playful or funny. A popcorn maker might see "Shaking the pan…", then "Popped for 12s".
 

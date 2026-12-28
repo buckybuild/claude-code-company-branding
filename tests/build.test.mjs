@@ -144,7 +144,13 @@ test('a look set up in a repository keeps its settings and its tests clean', asy
   assert.deepEqual(JSON.parse(readFileSync(settings)), { model: 'opus', theme: 'custom:acme-look:acme-light' })
 
   writeFileSync(join(root, '.gitignore'), '.claude/\n')
-  assert.equal((await setUp(brand, root)).ignored.length, 2)
+  mkdirSync(join(root, '.claude/branding'))
+  const inside = join(root, '.claude/branding/brand.json')
+  writeFileSync(inside, readFileSync(brand))
+  assert.equal((await setUp(inside, root)).ignored.length, 3)
+  // The fix SKILL.md gives.
+  writeFileSync(join(root, '.gitignore'), '.claude/*\n!.claude/branding/\n!.claude/skills/\n.claude/skills/*\n!.claude/skills/acme-look/\n')
+  assert.deepEqual((await setUp(inside, root)).ignored, [])
 })
 
 test("setting up never writes over someone else's theme, broken settings or folder", async () => {
