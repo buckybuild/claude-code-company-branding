@@ -2,7 +2,7 @@
 
 Claude Code in your company's colours, from one brand file.
 
-![Acme's look, dark and light](docs/acme.png)
+![Acme's look in the terminal and the desktop app, dark and light](docs/acme.png)
 
 It puts your brand on Claude Code: your logo on the start screen, your colours in the terminal and the apps, message blocks, a status line, and your own working words. The result is a plugin your whole team can install.
 
@@ -44,6 +44,10 @@ Everything else is optional. Say how strong the look is, turn parts off, or ask 
   "background": { "position": "bottom-right" }
 }
 ```
+
+The same tool at `"strength": "bold"`, for a louder company:
+
+![Popcorn's look in the terminal and the desktop app](docs/popcorn.png)
 
 [Every field](skills/company-branding/references/brand-file.md) · [The Acme sample](examples/acme/brand.json)
 
