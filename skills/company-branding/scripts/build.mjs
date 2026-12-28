@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds a company's Claude Code look from its brand file. No packages needed; Node 20 or later.
 //   node build.mjs <brand.json> --out <folder> [--make-colors <path to make-colors.js>]
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -118,7 +118,8 @@ export const APP_COLORS = ${app ? JSON.stringify(app.theme) : 'null'} as unknown
   return { plugin, folder, page, themes, app }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node gives this file's real path, so a plugin folder reached through a link has to be resolved too.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [brandPath, ...rest] = process.argv.slice(2)
   const option = name => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
   if (!brandPath) { console.error('Usage: node build.mjs <brand.json> --out <folder> [--make-colors <make-colors.js>]'); process.exit(1) }

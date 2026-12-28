@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -46,4 +47,12 @@ test('a name with quotes and markup stays text', async () => {
   const made = await build(brandFile({ name: 'A"<b>', slug: 'ab', primary: '#112233' }), temp())
   assert.doesNotMatch(readFileSync(made.page, 'utf8'), /A"<b>/)
   JSON.parse(readFileSync(join(made.folder, '.claude-plugin/plugin.json')))
+})
+
+test('the command runs from a folder reached through a link', () => {
+  const root = new URL('..', import.meta.url).pathname
+  const link = join(temp(), 'link')
+  symlinkSync(root, link)
+  const said = execFileSync(process.execPath, [join(link, 'skills/company-branding/scripts/build.mjs'), join(root, 'examples/acme/brand.json'), '--out', temp()], { encoding: 'utf8' })
+  assert.match(said, /acme-look/)
 })
