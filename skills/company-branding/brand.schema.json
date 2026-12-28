@@ -8,14 +8,15 @@
   "properties": {
     "$schema": {
       "type": "string",
-      "description": "Points an editor at this file"
+      "description": "Points an editor at this file",
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
     },
     "name": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "\\S",
-      "description": "The company name, as it writes it"
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "description": "The company name, as it writes it on one line"
     },
     "primary": {
       "type": "string",
@@ -29,8 +30,8 @@
     },
     "slug": {
       "type": "string",
-      "pattern": "^[a-z0-9]([a-z0-9-]{0,50}[a-z0-9])?$",
-      "description": "Short name for files and the plugin: lowercase letters, digits and hyphens"
+      "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[a-z0-9]([a-z0-9-]{0,50}[a-z0-9])?$",
+      "description": "Short name for files and the plugin: lowercase letters, digits and hyphens (avoid Windows device names such as con, aux and com1)"
     },
     "version": {
       "type": "string",
@@ -41,7 +42,8 @@
     "license": {
       "type": "string",
       "minLength": 1,
-      "description": "An SPDX id, such as MIT"
+      "description": "An SPDX id, such as MIT",
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
     },
     "strength": {
       "enum": [
@@ -120,15 +122,18 @@
       "properties": {
         "onDark": {
           "type": "string",
-          "description": "PNG for dark backgrounds, under 200 KB"
+          "description": "PNG for dark backgrounds, at most 200 KB",
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
         },
         "onLight": {
           "type": "string",
-          "description": "PNG for light backgrounds, under 200 KB"
+          "description": "PNG for light backgrounds, at most 200 KB",
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
         },
         "mark": {
           "type": "string",
-          "description": "One-colour SVG of the symbol alone, drawn faint behind the chat"
+          "description": "One-colour SVG of the symbol alone, drawn faint behind the chat (plain shapes, at most 200 KB and 40,000 characters of shapes)",
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
         },
         "rows": {
           "type": "integer",
@@ -149,7 +154,8 @@
           "maxItems": 12,
           "items": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           },
           "description": "Lines of text for terminals that can't show pictures"
         }
@@ -291,7 +297,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "thinking": {
@@ -301,7 +308,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "tool-input": {
@@ -311,7 +319,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "tool-use": {
@@ -321,7 +330,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "responding": {
@@ -331,7 +341,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "working": {
@@ -341,7 +352,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         },
         "done": {
@@ -351,7 +363,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
           }
         }
       }

@@ -29,21 +29,25 @@ export function terminalTheme(brand, mode) {
   const floor = floorOf(brand)
   const text = given.text ?? (isDark ? '#F5F5F4' : '#1A1A1A')
 
+  if (contrast(text, GROUND[mode]) < floor)
+    throw new Error(`terminal.${mode}.text: ${text} falls below ${floor}:1 on ${GROUND[mode]}. Use a ${isDark ? 'lighter' : 'darker'} text colour or leave it out.`)
+
   // Blocks come first: they are the grounds everything else is read on.
   // One made from the brand colour goes deeper, so the accent on it keeps its hue.
   const block = (name, wanted) => {
-    const color = readable(wanted, [text], away, given[name] ? 7 : 11)
+    const color = readable(wanted, [text], away, given[name] ? 7 : 11) ?? readable(wanted, [text], away, floor)
     if (!color) throw new Error(`${mode} ${name}: text ${text} can't be read on any shade of ${wanted}`)
     if (given[name] && color !== wanted.toUpperCase()) fixes.push({ mode, name, from: wanted, to: color })
     return color
   }
   const yours = block('userBlock', given.userBlock ?? (isDark ? brand.primary : readable(mix(brand.primary, '#FFFFFF', strength.yours), ['#FFFFFF'], '#000000', 1.12)))
   const reply = block('replyBlock', given.replyBlock ?? (isDark ? mix('#1D2025', brand.primary, strength.reply) : mix('#F4F4F5', brand.primary, strength.reply / 2)))
-  const grounds = [GROUND[mode], yours, reply]
+  const hover = readable(mix(yours, toward, 0.06), [text], away, floor)
+  const grounds = [GROUND[mode], yours, reply, hover]
 
   const words = (name, wanted) => {
     const color = readable(wanted, grounds, toward, floor)
-    if (!color) throw new Error(`${mode} ${name}: ${wanted} can't be made readable on the blocks`)
+    if (!color) throw new Error(`${mode} ${name}: ${wanted} can't be made readable on the blocks. Leave out terminal.${mode}.userBlock and terminal.${mode}.replyBlock.`)
     if ((given[name] || name === 'accent') && color !== wanted.toUpperCase()) fixes.push({ mode, name, from: wanted, to: color })
     return color
   }
@@ -60,15 +64,20 @@ export function terminalTheme(brand, mode) {
     promptBorder: accent, promptBorderShimmer: shimmer,
     ...status,
     userMessageBackground: yours,
-    userMessageBackgroundHover: mix(yours, toward, 0.06),
+    userMessageBackgroundHover: hover,
     bashMessageBackgroundColor: reply,
     memoryBackgroundColor: reply,
     composerSidebarBackground: reply,
-    selectionBg: readable(mix(accent, GROUND[mode], 0.55), [text], away, 4.5),
+    selectionBg: readable(mix(accent, GROUND[mode], 0.55), [text], away, floor),
     rate_limit_fill: accent,
     rate_limit_empty: mix(GROUND[mode], text, 0.18),
   }
-  return { overrides, fixes, lowest: Math.min(...[text, accent, quiet, faint, ...Object.values(status)].map(c => worst(c, grounds))) }
+  const notes = []
+  for (const [name, color] of Object.entries(status))
+    if ([1, 3, 5].every(i => Math.abs(parseInt(color.slice(i, i + 2), 16) - parseInt(accent.slice(i, i + 2), 16)) <= 24))
+      notes.push(`${mode} accent ${accent} looks like ${name} ${color}.`)
+  const lowest = Math.min(contrast(text, overrides.selectionBg), ...[text, accent, quiet, faint, ...Object.values(status)].map(c => worst(c, grounds)))
+  return { overrides, fixes, lowest, notes }
 }
 
 // A tinted page takes a little contrast from these, so they go deeper than the app's own.

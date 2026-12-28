@@ -9,7 +9,7 @@ One `brand.json` in, one `<company>-look` plugin out. The script does the colour
 
 ## 1. Find the brand
 
-Look before you ask. In a repository, search in this order and stop when you have what you need:
+Look before you ask. If the repository holds more than one brand, ask which one to use before choosing colours or logos. In a repository, search in this order and stop when you have what you need:
 
 1. A design guide or brand document, and `brand.json` from an earlier look.
 2. Colours: a Tailwind theme, CSS variables (`--color-primary`, `--brand`), a design-token file, `theme-color` in the HTML or web manifest.
@@ -31,19 +31,7 @@ Ask only for what you can't find. Everything else has a default, so build first 
 
 Write `brand.json` beside the logos, in `.claude/branding/` of the repository, or a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
 
-### Working words
-
-Claude Code shows a short word while it works, such as "Baking…". Ask one question: keep Claude Code's own words, or have some written for the company? For the second, offer three sets, each with two or three real samples made for this company:
-
-- **Plain:** what its people say about their work. A property firm: "Checking the details".
-- **Playful:** its trade, with a light touch. A popcorn maker: "Shaking the pan".
-- **Funny:** jokes its people would get. A property firm: "Blaming the last contractor".
-
-Then write one to three words for each phase in the set they pick, or use their own: `requesting`, `thinking`, `tool-input`, `tool-use`, `responding`, `working` (the desktop app) and `done`. For "you pick", use Plain. If they keep Claude Code's words, or don't answer, leave `words` out.
-
-- Each one must still fit what Claude is doing then, and read well before "…". `done` must read well before "for 12s".
-- Keep to about three words. People see these all day, so a joke has to stand the tenth time.
-- Nothing about customers, staff by name, or anything that would look bad in a shared screen.
+Keep Claude Code's own working words for the first preview unless the brand already supplies some.
 
 ## 2. Build
 
@@ -58,11 +46,27 @@ node <this skill's folder>/scripts/build.mjs <brand.json> --out <folder> --json
 
 Use a temporary folder for `--out`, outside any repository: this build is for the preview and the checks. If the script doesn't find `make-colors.js`, pass it with `--make-colors <path>`. If the answer says `"desktop": { "included": false }`, the look covers the terminal alone; say so.
 
-The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs. `desktop.notes` lists small contrast misses in the app's own parts: mention one only when it names text (`text-…` or `on-…`), and leave them unless the person minds.
+Review `notes` before showing the preview. Point out a narrow or stretched logo and try a better fitting official one or use letters. Check anything left out of the SVG. If an accent looks like a status colour, show the two in that mode. Offer a different `accent` or change that status colour in `terminal.dark` or `terminal.light` only if they want it. A note doesn't block the build.
+
+`lowest.dark` and `lowest.light` give the minimum terminal text contrast. The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs. `desktop.notes` lists small contrast misses in the app's own parts: mention one only when it names text (`text-…` or `on-…`), and leave them unless the person minds.
 
 ## 3. Show it
 
-Open `<company>-look-preview.html`, which shows the terminal and the desktop app in both modes, and wait for a yes. To change something, edit `brand.json` and build again. Never edit the built plugin: the next build writes over it.
+Open `<company>-look-preview.html`, which shows the terminal and the desktop app in both modes, and wait for a yes. To change something, edit `brand.json` and build again. Never edit the built plugin. A rebuild keeps added files and stops on changes to files listed in `.company-branding.json`. Save edits elsewhere before restoring or removing the changed files. When upgrading an older look without that list, save any edits first. The builder recognises the old hooks and replaces the generated files.
+
+### Working words
+
+Claude Code shows a short word while it works, such as "Baking…". After the preview, offer company words as an option. If they want them, show two or three samples of each kind for this company and rebuild the preview with their choice.
+
+- **Plain:** what its people say about their work. A property firm: "Checking the details".
+- **Playful:** its trade, with a light touch. A popcorn maker: "Shaking the pan".
+- **Funny:** jokes its people would get. A property firm: "Blaming the last contractor".
+
+Then write one to three words for each phase in the set they pick, or use their own: `requesting`, `thinking`, `tool-input`, `tool-use`, `responding`, `working` (the desktop app) and `done`. For "you pick", use Plain. If they keep Claude Code's words, or don't answer, leave `words` out.
+
+- Each one must still fit what Claude is doing then, and read well before "…". `done` must read well before "for 12s".
+- Keep to about three words. People see these all day, so a joke has to stand the tenth time.
+- Nothing about customers, staff by name, or anything that would look bad in a shared screen.
 
 ## 4. Check it
 
@@ -88,7 +92,7 @@ node <this skill's folder>/scripts/build.mjs <brand.json> --repo <repository's t
 
 It writes `.claude/skills/<company>-look/`, which Claude Code loads for anyone who opens that folder and trusts it. It leaves the plugin's tests out, so the repository's own test run doesn't meet them; section 4 checked them already. Then:
 
-1. If `repo.ignored` lists files, git leaves them out and nobody else gets them. Offer the smallest `.gitignore` change. Git can't let a file back in when its folder is ignored, so a `.claude/` line becomes:
+1. If `repo.gitError` is present, Git couldn't check sharing. Fix that and run again. If `repo.ignored` lists files, git leaves them out and nobody else gets them. Offer the smallest `.gitignore` change. Git can't let a file back in when its folder is ignored, so a `.claude/` line becomes:
 
    ```
    .claude/*
@@ -98,10 +102,9 @@ It writes `.claude/skills/<company>-look/`, which Claude Code loads for anyone w
    !.claude/skills/<company>-look/
    ```
 
-   If they already share other skills, leave out the fourth line. Build again: `repo.ignored` must be empty.
-2. Ask: "Should the terminal colours turn on for everyone, or should each person choose?" Each person choosing is the default: they type `/theme` once. For everyone, build again with `--theme dark` or `--theme light`. Say first that it wins over each person's own theme in this repository, and is hard to read on a terminal of the other kind. Don't use it for a team with both.
-3. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick the company's name.
-4. Show the list of changed files. `claude plugin list` in that folder shows `<company>-look@skills-dir` once the person has trusted it. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
+   If they already share other skills, leave out the fourth line. Also check patterns such as `*.png`. Include the brand file and all the logos in the repository. Build again until `repo.ignored` is empty.
+2. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick the company's name.
+3. Show the list of changed files. `claude plugin list` in that folder shows `<company>-look@skills-dir` once the person has trusted it. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
 
 To change it later, edit the brand file and run the same command. Teammates get it with their next pull and a new session.
 
