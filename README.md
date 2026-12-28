@@ -8,7 +8,13 @@ It puts your brand on Claude Code: your logo on the start screen, your colours i
 
 ## Use it
 
-Install Company Branding in Claude Code, then ask for it:
+In Claude Code:
+
+```
+/plugin install company-branding --marketplace markbucky/claude-code-company-branding
+```
+
+Then ask for it:
 
 > Make a Claude Code look for our company.
 

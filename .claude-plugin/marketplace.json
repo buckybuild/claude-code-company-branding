@@ -1,5 +1,16 @@
 {
   "name": "company-branding",
-  "owner": { "name": "Company Branding contributors" },
-  "plugins": [{ "name": "company-branding", "source": "./", "description": "Turns a company's brand file into a Claude Code look the whole team can install." }]
+  "owner": {
+    "name": "Company Branding contributors"
+  },
+  "plugins": [
+    {
+      "name": "company-branding",
+      "source": "./",
+      "description": "Turns a company's brand file into a Claude Code look the whole team can install."
+    }
+  ],
+  "metadata": {
+    "description": "Claude Code in your company's colours, from one brand file."
+  }
 }
