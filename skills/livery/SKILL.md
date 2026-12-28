@@ -1,0 +1,46 @@
+---
+name: livery
+description: Build a company's Claude Code look from its brand - terminal and app colours, logo on the start screen, message blocks, status line and working words - as a plugin the whole team can install. Use when someone wants Claude Code to match their company or a client's brand, asks for a branded or company theme, or wants to change a look built with Livery.
+---
+
+# Livery
+
+One `brand.json` in, one `<company>-look` plugin out. The script does the colour maths; your job is to find the brand, show it, and get a yes before anyone installs it.
+
+## 1. Find the brand
+
+Look before you ask: a design guide, a Tailwind or CSS theme, a press kit, the company's site. You need:
+
+- `name` and `primary`, a six-digit hex colour. These two are enough to build.
+- A PNG logo for dark backgrounds and one for light, about 400 pixels wide. Turn an SVG into a PNG with whatever the machine has. Use the official files, unchanged: never redraw or recolour a logo.
+- A few working words in the company's own plain language. Use what people there really say. Leave out puns on the company's name; they wear thin by the tenth time.
+
+Ask only for what you can't find. Write `brand.json` beside the logos, in a folder the person keeps. `references/brand-file.md` has every field, and `examples/acme/` at the top of this plugin is a whole one.
+
+## 2. Build
+
+```
+node <this skill's folder>/scripts/livery.mjs <brand.json> --out <folder> --make-colors <path>/make-colors.js
+```
+
+`make-colors.js` comes with Claude Code's own `plugin-authoring` skill. Load that skill and use the file in its folder. Without it the look covers the terminal alone; say so.
+
+The script moves any colour that can't be read and prints what it moved. Tell the person about each one that was theirs.
+
+## 3. Show it
+
+Open `<company>-look-preview.html` and wait for a yes. To change something, edit `brand.json` and build again. Never edit the built plugin: the next build writes over it.
+
+## 4. Check it
+
+```
+claude plugin validate <folder>/<company>-look
+claude plugin test <folder>/<company>-look
+claude --plugin-dir <folder>/<company>-look
+```
+
+The last one opens a session with the look on. The person then types `/theme` and picks the company's name, since a plugin can't pick a theme for them.
+
+## 5. Share it
+
+Ask who it is for. For the company's own people, publish it to their organization's plugin library, or a private repository. Make it public only when they say so in those words: it carries their logo.

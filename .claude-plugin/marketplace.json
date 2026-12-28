@@ -1,0 +1,5 @@
+{
+  "name": "livery",
+  "owner": { "name": "Livery contributors" },
+  "plugins": [{ "name": "livery", "source": "./", "description": "Turns a company's brand file into a Claude Code look the whole team can install." }]
+}

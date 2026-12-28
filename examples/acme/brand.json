@@ -1,0 +1,12 @@
+{
+  "name": "Acme",
+  "primary": "#C2410C",
+  "logo": { "onDark": "logo-on-dark.png", "onLight": "logo-on-light.png" },
+  "words": {
+    "thinking": ["Thinking", "Working it out"],
+    "tool-use": ["Checking", "Running"],
+    "responding": ["Writing"],
+    "done": ["Done", "Finished"]
+  },
+  "license": "MIT"
+}
