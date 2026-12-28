@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/markbucky/claude-code-company-branding/main/skills/company-branding/brand.schema.json",
+  "$id": "https://raw.githubusercontent.com/buckybuild/claude-code-company-branding/main/skills/company-branding/brand.schema.json",
   "title": "Company Branding brand file",
   "type": "object",
   "description": "One company's Claude Code look. Only name and primary are required",

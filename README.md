@@ -14,7 +14,7 @@ Open your company's repository in Claude Code, in the terminal or the desktop ap
 Set up a Claude Code look for our company in this repository.
 
 In a temporary folder outside this repository, run
-git clone --branch v0.5.0 --depth 1 https://github.com/markbucky/claude-code-company-branding
+git clone --branch v0.5.1 --depth 1 https://github.com/buckybuild/claude-code-company-branding
 Read skills/company-branding/SKILL.md in that checkout and follow it.
 
 - Scan this repository for our name, colours, logos and tone of voice. Tell me what you
@@ -33,7 +33,7 @@ Claude finds your brand, shows you a preview, and puts the look in `.claude/skil
 To make looks often, install the tool, then ask "Make a Claude Code look for our company":
 
 ```
-/plugin install company-branding --marketplace markbucky/claude-code-company-branding
+/plugin install company-branding --marketplace buckybuild/claude-code-company-branding
 ```
 
 Or run it yourself with Node 20 or later:
