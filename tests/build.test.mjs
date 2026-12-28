@@ -21,7 +21,7 @@ test('contrast matches the WCAG ends', () => {
   assert.equal(readable('#FFFFFF', ['#000000', '#FFFFFF'], '#FFFFFF'), null)
 })
 
-const TEXT = ['text', 'claude', 'inactive', 'subtle', 'success', 'warning', 'error', 'permission']
+const TEXT = ['text', 'claude', 'inactive', 'subtle', 'success', 'warning', 'error', 'permission', 'planMode']
 test('any brand colour gives text that reads on every block, in both modes', () => {
   for (const primary of ['#000000', '#FFFFFF', '#FFFF00', '#00FF00', '#0000FF', '#FF00FF', '#808080', '#C2410C', '#002883'])
     for (const strength of ['subtle', 'balanced', 'bold']) for (const [level, floor] of Object.entries(CONTRAST))
@@ -30,6 +30,13 @@ test('any brand colour gives text that reads on every block, in both modes', () 
         for (const key of TEXT) for (const ground of [GROUND[mode], c.userMessageBackground, c.userMessageBackgroundHover, c.bashMessageBackgroundColor])
           assert.ok(contrast(c[key], ground) >= floor, `${primary} ${strength} ${level} ${mode} ${key} on ${ground}`)
       }
+})
+
+test('plan mode does not look like normal mode', () => {
+  for (const mode of ['dark', 'light']) {
+    const { overrides: c } = terminalTheme({ name: 'x', primary: '#002883' }, mode)
+    assert.notEqual(c.planMode, c.promptBorder)
+  }
 })
 
 const problemsOf = brand => { try { readBrand(brandFile(brand)); return [] } catch (error) { return error.problems.map(p => `${p.field}: ${p.message}`) } }

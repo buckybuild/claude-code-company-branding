@@ -5,6 +5,8 @@ const STATUS = {
   dark: { success: '#5FBF85', warning: '#E5B454', error: '#F2807F' },
   light: { success: '#15803D', warning: '#B45309', error: '#B91C1C' },
 }
+// Plan mode has a colour of its own, so it can be told from normal mode at a glance. "permission" stays the accent: Claude Code also draws inline code in it.
+const PLAN = { dark: '#6FC3C0', light: '#0F6B6B' }
 /** What `strength` sets: how much brand colour each surface takes, and how strong the mark is, in percent. */
 export const STRENGTH = {
   subtle: { page: [0.03, 0.015, 0], dark: 0.03, reply: 0.02, yours: 0.92, isSolid: false, mark: { light: 6, dark: 4 } },
@@ -60,7 +62,7 @@ export function terminalTheme(brand, mode) {
   const overrides = {
     claude: accent, claudeShimmer: shimmer,
     text, inactive: quiet, subtle: faint,
-    suggestion: accent, permission: accent, permissionShimmer: shimmer, remember: accent, planMode: accent,
+    suggestion: accent, permission: accent, permissionShimmer: shimmer, remember: accent, planMode: words('planMode', PLAN[mode]),
     promptBorder: accent, promptBorderShimmer: shimmer,
     ...status,
     userMessageBackground: yours,
