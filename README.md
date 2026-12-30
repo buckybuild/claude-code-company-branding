@@ -1,10 +1,14 @@
-# Company Branding for Claude Code
+# Coding Tool Company Branding
 
-Claude Code in your company's colours, from one brand file.
+Put your company's brand on your coding tool, from one brand file. Works with Claude Code.
+
+![The same question asked in plain Claude Code, then with the look of Popcorn, a made-up company](docs/demo.gif)
+
+It adds your logo to the start screen, your colours in the terminal and the apps, message blocks, a status line, and your own working words. The result is a plugin your whole team can install. Popcorn and the other sample companies are made up.
+
+The preview you see before you say yes, here for Acme:
 
 ![Acme's look in the terminal and the desktop app, dark and light](docs/acme.png)
-
-It puts your brand on Claude Code: your logo on the start screen, your colours in the terminal and the apps, message blocks, a status line, and your own working words. The result is a plugin your whole team can install.
 
 ## Set it up for your company
 
@@ -14,7 +18,7 @@ Open your company's repository in Claude Code, in the terminal or the desktop ap
 Set up a Claude Code look for our company in this repository.
 
 In a temporary folder outside this repository, run
-git clone --branch v0.5.1 --depth 1 https://github.com/buckybuild/claude-code-company-branding
+git clone --branch v0.6.0 --depth 1 https://github.com/buckybuild/coding-tool-company-branding
 Read skills/company-branding/SKILL.md in that checkout and follow it.
 
 - Scan this repository for our name, colours, logos and tone of voice. Tell me what you
@@ -33,7 +37,7 @@ Claude finds your brand, shows you a preview, and puts the look in `.claude/skil
 To make looks often, install the tool, then ask "Make a Claude Code look for our company":
 
 ```
-/plugin install company-branding --marketplace buckybuild/claude-code-company-branding
+/plugin install company-branding --marketplace buckybuild/coding-tool-company-branding
 ```
 
 Or run it yourself with Node 20 or later:
@@ -114,3 +118,7 @@ node skills/company-branding/scripts/build.mjs examples/acme/brand.json --out ou
 [MIT](LICENSE). It covers Company Branding, not the logos or names of companies that use it.
 
 Company Branding is an independent project. It is not made or endorsed by Anthropic. Claude is a trademark of Anthropic.
+
+## Who makes this
+
+Made by [Bucky](https://buckybuild.com/en?utm_source=github&utm_medium=readme&utm_campaign=company-branding). We help cities and builders see what can be built on a property, and we use this on our own team.
