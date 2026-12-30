@@ -1,6 +1,6 @@
 # Coding Tool Company Branding
 
-Put your company's brand on your coding tool, from one brand file. Works with Claude Code.
+The setup kit for putting your company's brand on your team's coding tool. One brand file, one look, everyone gets it. Works with Claude Code.
 
 ![The same question asked in plain Claude Code, then with the look of Popcorn, a made-up company](docs/demo.gif)
 
@@ -12,39 +12,48 @@ The preview you see before you say yes, here for Acme:
 
 ## Set it up for your company
 
-Open your company's repository in Claude Code, in the terminal or the desktop app, and paste this:
+You need Node 20 or later. Tested with Claude Code 2.1.358; update if the look doesn't show.
 
-```
-Set up a Claude Code look for our company in this repository.
-
-In a temporary folder outside this repository, run
-git clone --branch v0.6.0 --depth 1 https://github.com/buckybuild/coding-tool-company-branding
-Read skills/company-branding/SKILL.md in that checkout and follow it.
-
-- Scan this repository for our name, colours, logos and tone of voice. Tell me what you
-  found. If there are several brands, ask which one to use.
-- Keep Claude Code's working words. Show me the preview and wait for my yes.
-- Then set it up so everyone who works in this repository gets it.
-- Don't commit, push or publish anything until I say so.
-```
-
-Claude finds your brand, shows you a preview, and puts the look in `.claude/skills/`. You need Node 20 or later. Tested with Claude Code 2.1.358; update if the look doesn't show.
-
-**What your teammates do:** pull, open the repository in Claude Code, and trust it. There is nothing to install. In a terminal, they type `/theme` once and pick your company's name.
-
-### Other ways
-
-To make looks often, install the tool, then ask "Make a Claude Code look for our company":
+**1. Install the kit.** In Claude Code:
 
 ```
 /plugin install company-branding --marketplace buckybuild/coding-tool-company-branding
 ```
 
-Or run it yourself with Node 20 or later:
+**2. Open your company's repository and ask:**
+
+```
+Set up a Claude Code look for our company in this repository. Show me the preview and wait
+for my yes. Don't commit, push or publish anything until I say so.
+```
+
+Claude finds your name, colours and logos, shows you a preview, and puts the look in `.claude/skills/`.
+
+**3. Commit it.** Your teammates pull, open the repository in Claude Code, and trust it. There is nothing for them to install. In a terminal, they type `/theme` once and pick your company's name.
+
+You can also run the builder yourself, without Claude:
 
 ```
 node skills/company-branding/scripts/build.mjs brand.json --repo .
 ```
+
+## What it runs and changes
+
+**The kit**, on the computer of whoever sets it up:
+
+- Runs one local Node script. It downloads nothing and makes no network requests. For the app colours it loads `make-colors.js` from your own copy of Claude Code, and with `--repo` it runs `git check-ignore` to warn you about files your teammates wouldn't get.
+- With `--repo`, writes to `.claude/skills/<company>-look/` in your repository. With `--out`, writes the look and its preview page to the folder you name. Claude also writes your brand file, and offers to add setup notes and any `.gitignore` change the look needs.
+- Leaves your Claude Code settings alone.
+
+**The look**, on each teammate's computer:
+
+- Draws the logo, colours, message blocks, status line and working words. To do that it reads the text of Claude's answers in the open session, the folder name, the context and cost figures, the theme setting, and which terminal is in use.
+- Runs one command, `git branch --show-current`, and only if your status line shows the branch.
+- Sends nothing anywhere.
+
+**To remove it,** delete `.claude/skills/<company>-look/`, and anyone who picked the theme picks another in `/theme`. One person can turn it off for themselves with `claude plugin disable <company>-look@skills-dir --scope local`.
+
+## The brand file
 
 The smallest brand file:
 
@@ -92,12 +101,10 @@ The same tool at `"strength": "bold"`, for a louder company:
 
 - Each person picks the terminal theme once, in `/theme`. The builder leaves repository settings alone.
 - A look in a repository loads when Claude Code opens the top folder, not one inside it. Some organizations block plugins in repositories.
-- Anyone can turn it all off for themselves: `claude plugin disable <company>-look@skills-dir --scope local`.
 - Logos show as pictures in Ghostty and kitty. Other terminals show letters.
 - A `statusLine` someone already has stays.
 - App colours need `make-colors.js`, which comes with Claude Code's `plugin-authoring` skill and isn't ours to include. Load that skill first. If the builder can't find your copy, pass its path with `--make-colors`.
 - Fonts are generic families, and sounds are made by the app: Claude Code takes no font or sound files.
-- The look runs `git branch` only when the status line includes the branch. It sends nothing anywhere.
 - It builds on Claude Code's mods, which are new and may change.
 
 ## Rebuild a look
