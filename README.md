@@ -29,7 +29,7 @@ for my yes. Don't commit, push or publish anything until I say so.
 
 Claude finds your name, colours and logos, shows you a preview, and puts the look in `.claude/skills/`.
 
-**3. Commit it.** Your teammates pull, open the repository in Claude Code, and trust it. There is nothing for them to install. In a terminal, they type `/theme` once and pick your company's name.
+**3. Commit it.** Your teammates pull, open the repository in Claude Code, and trust it. There is nothing for them to install. In a terminal, they type `/theme` once and pick your company's name, or your company's name with "light" on a light background.
 
 You can also run the builder yourself, without Claude:
 

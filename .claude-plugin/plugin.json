@@ -1,7 +1,7 @@
 {
   "name": "company-branding",
   "displayName": "Coding Tool Company Branding",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "The setup kit for your company's brand in Claude Code. Turns one brand file into a look the whole team gets: theme, logo, message blocks, status line and working words.",
   "license": "MIT",
   "author": {
