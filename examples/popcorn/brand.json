@@ -5,6 +5,8 @@
   "accent": "#7A3CFF",
   "strength": "bold",
   "logo": {
+    "onDark": "logo-on-dark.png",
+    "onLight": "logo-on-light.png",
     "mark": "mark.svg",
     "letters": [
       "popcorn!"

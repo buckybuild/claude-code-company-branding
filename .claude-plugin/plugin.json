@@ -1,12 +1,12 @@
 {
   "name": "company-branding",
-  "displayName": "Company Branding",
-  "version": "0.5.1",
-  "description": "Turns a company's brand file into a Claude Code look the whole team can install: theme, logo, message blocks, status line and working words.",
+  "displayName": "Coding Tool Company Branding",
+  "version": "0.6.0",
+  "description": "The setup kit for your company's brand in Claude Code. Turns one brand file into a look the whole team gets: theme, logo, message blocks, status line and working words.",
   "license": "MIT",
   "author": {
     "name": "Bucky"
   },
-  "homepage": "https://github.com/buckybuild/claude-code-company-branding",
-  "repository": "https://github.com/buckybuild/claude-code-company-branding"
+  "homepage": "https://github.com/buckybuild/coding-tool-company-branding",
+  "repository": "https://github.com/buckybuild/coding-tool-company-branding"
 }
