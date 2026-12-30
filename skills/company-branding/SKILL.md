@@ -103,7 +103,7 @@ It writes `.claude/skills/<company>-look/`, which Claude Code loads for anyone w
    ```
 
    If they already share other skills, leave out the fourth line. Also check patterns such as `*.png`. Include the brand file and all the logos in the repository. Build again until `repo.ignored` is empty.
-2. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick the company's name.
+2. Add three lines to the repository's README or contributing guide: open the top folder in Claude Code, trust it, type `/theme` and pick **<Company>**, or **<Company> light** on a light background.
 3. Show the list of changed files. `claude plugin list` in that folder shows `<company>-look@skills-dir` once the person has trusted it. Commit or open a pull request only when they say so. Nobody gets the look until it is on the branch they use.
 
 To change it later, edit the brand file and run the same command. Teammates get it with their next pull and a new session.
